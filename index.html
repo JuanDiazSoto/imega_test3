@@ -1,0 +1,4398 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Compra Internacional - Selección de Productos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Agregar jsPDF para generar PDFs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.5;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* Header */
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 12px 0;
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.1);
+            flex-shrink: 0;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo i {
+            margin-right: 8px;
+            color: #3498db;
+            font-size: 18px;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+
+        nav ul li {
+            margin-left: 20px;
+            position: relative;
+        }
+
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+        }
+
+        nav ul li a:hover {
+            color: #3498db;
+        }
+
+        nav ul li a i {
+            margin-right: 5px;
+        }
+
+        .language-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-right: 15px;
+        }
+
+        .lang-btn {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .lang-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .lang-btn.active {
+            background-color: #3498db;
+            border-color: #3498db;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-menu span {
+            font-size: 13px;
+        }
+
+        .cart-container {
+            position: relative;
+        }
+
+        .cart-icon {
+            font-size: 18px;
+            color: white;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .cart-icon:hover {
+            color: #3498db;
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .user-menu button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 7px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 13px;
+        }
+
+        /* Contenido principal */
+        .main-content {
+            margin: 20px 0;
+            flex: 1;
+            display: flex;
+            gap: 20px;
+        }
+
+        .left-panel {
+            flex: 0 0 280px;
+        }
+
+        .right-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 8px;
+        }
+
+        /* Panel de filtros */
+        .filters-section {
+            background-color: white;
+            border-radius: 6px;
+            padding: 20px;
+            box-shadow: 0 1px 5px rgba(0, 0, 0, 0.05);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .filter-group {
+            margin-bottom: 15px;
+        }
+
+        .filter-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .filter-group label {
+            display: block;
+            font-weight: 500;
+            color: #2c3e50;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            padding: 9px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+
+        .filter-options {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filter-option-btn {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            background-color: #f8f9fa;
+            color: #2c3e50;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .filter-option-btn:hover {
+            background-color: #e9ecef;
+            border-color: #3498db;
+        }
+
+        .filter-option-btn.active {
+            background-color: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        /* Tabla de productos */
+        .products-section {
+            background-color: white;
+            border-radius: 6px;
+            box-shadow: 0 1px 5px rgba(0, 0, 0, 0.05);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 20px 20px 0 20px;
+        }
+
+        .table-container {
+            overflow: auto;
+            flex: 1;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+            font-size: 13px;
+        }
+
+        table thead {
+            background-color: #2c3e50;
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        table th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            font-size: 13px;
+        }
+
+        table tbody tr {
+            border-bottom: 1px solid #eee;
+        }
+
+        table tbody tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        table tbody tr.in-cart {
+            background-color: #e8f4fc;
+            border-left: 3px solid #3498db;
+        }
+
+        table td {
+            padding: 12px;
+        }
+
+        .product-name {
+            cursor: pointer;
+            color: #3498db;
+            text-decoration: underline;
+            transition: color 0.3s;
+        }
+
+        .product-name:hover {
+            color: #2980b9;
+        }
+
+        .sku {
+            font-size: 11px;
+            color: #7f8c8d;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+        }
+
+        .quantity-btn {
+            background-color: #eee;
+            border: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 3px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+            transition: background-color 0.3s;
+        }
+
+        .quantity-btn:hover {
+            background-color: #ddd;
+        }
+
+        .quantity-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .quantity-input {
+            width: 70px;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            padding: 6px;
+            margin: 0 8px;
+            font-weight: 500;
+            font-size: 13px;
+        }
+
+        .quantity-input:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+
+        .cart-indicator {
+            display: inline-flex;
+            align-items: center;
+            background-color: #2ecc71;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            margin-left: 8px;
+        }
+
+        .cart-indicator i {
+            margin-right: 4px;
+            font-size: 10px;
+        }
+
+        /* Footer de totales */
+        .totals-footer {
+            background-color: #f8f9fa;
+            border-top: 1px solid #eee;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .total-item {
+            text-align: center;
+            padding: 10px;
+            min-width: 120px;
+        }
+
+        .total-label {
+            font-size: 11px;
+            color: #7f8c8d;
+            margin-bottom: 4px;
+        }
+
+        .total-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .total-unit {
+            font-size: 11px;
+            color: #7f8c8d;
+            margin-left: 2px;
+        }
+
+        /* Paginación */
+        .pagination-section {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .pagination-info {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        .pagination-controls {
+            display: flex;
+            gap: 4px;
+        }
+
+        .pagination-btn {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            color: #2c3e50;
+            padding: 6px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-weight: 500;
+            min-width: 36px;
+            text-align: center;
+            transition: all 0.3s;
+            font-size: 12px;
+        }
+
+        .pagination-btn:hover {
+            background-color: #e9ecef;
+            border-color: #3498db;
+        }
+
+        .pagination-btn.active {
+            background-color: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Botones */
+        .btn-primary,
+        .btn-secondary,
+        .btn-success {
+            color: white;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 13px;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-secondary {
+            background-color: #95a5a6;
+        }
+
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+
+        .btn-success {
+            background-color: #2ecc71;
+        }
+
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+
+        /* Sistema de notificaciones */
+        .notifications-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 350px;
+        }
+
+        .notification {
+            background-color: white;
+            border-radius: 6px;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: flex-start;
+            animation: slideIn 0.3s ease-out;
+            border-left: 4px solid #3498db;
+            max-width: 350px;
+            transform: translateX(0);
+            transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+        }
+
+        .notification.hiding {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+
+        .notification.success {
+            border-left-color: #2ecc71;
+        }
+
+        .notification.warning {
+            border-left-color: #f39c12;
+        }
+
+        .notification.error {
+            border-left-color: #e74c3c;
+        }
+
+        .notification.info {
+            border-left-color: #3498db;
+        }
+
+        .notification-icon {
+            margin-right: 12px;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .notification.success .notification-icon {
+            color: #2ecc71;
+        }
+
+        .notification.warning .notification-icon {
+            color: #f39c12;
+        }
+
+        .notification.error .notification-icon {
+            color: #e74c3c;
+        }
+
+        .notification.info .notification-icon {
+            color: #3498db;
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+
+        .notification-message {
+            color: #5d6d7e;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .notification-close {
+            background: none;
+            border: none;
+            color: #95a5a6;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 10px;
+            padding: 0;
+            flex-shrink: 0;
+        }
+
+        .notification-close:hover {
+            color: #7f8c8d;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Modal del carrito */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-container {
+            background-color: white;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 1000px;
+            max-height: 90vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transform: translateY(20px);
+            transition: transform 0.3s;
+        }
+
+        .modal-overlay.active .modal-container {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            padding: 20px;
+            background-color: #2c3e50;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        .modal-close:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .modal-section {
+            margin-bottom: 25px;
+        }
+
+        .modal-section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 8px;
+        }
+
+        .port-group {
+            margin-bottom: 25px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .port-group-header {
+            background-color: #f8f9fa;
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .port-group-title {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 15px;
+        }
+
+        .port-group-totals {
+            font-size: 13px;
+            color: #5d6d7e;
+        }
+
+        .port-group-content {
+            padding: 15px;
+        }
+
+        .cart-summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .cart-summary-table thead {
+            background-color: #f8f9fa;
+        }
+
+        .cart-summary-table th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #2c3e50;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .cart-summary-table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-summary-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .cart-summary-table .quantity-control {
+            justify-content: center;
+        }
+
+        .cart-summary-table .remove-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .cart-summary-table .remove-btn:hover {
+            background-color: #c0392b;
+        }
+
+        .cart-total {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+        }
+
+        .total-label {
+            font-weight: 500;
+            color: #5d6d7e;
+        }
+
+        .total-value {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .total-final {
+            border-top: 2px solid #ddd;
+            margin-top: 10px;
+            padding-top: 10px;
+            font-size: 16px;
+        }
+
+        .billing-form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            margin-bottom: 5px;
+            color: #2c3e50;
+            font-size: 13px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+
+        .order-preview {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+
+        .order-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #2c3e50;
+        }
+
+        .order-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .order-subtitle {
+            font-size: 16px;
+            color: #5d6d7e;
+        }
+
+        .order-section {
+            margin-bottom: 15px;
+        }
+
+        .order-section-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+        }
+
+        .order-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+
+        .order-table th,
+        .order-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        .order-table th {
+            background-color: #f1f1f1;
+            font-weight: bold;
+        }
+
+        .order-total {
+            text-align: right;
+            font-weight: bold;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 2px solid #2c3e50;
+            font-size: 16px;
+        }
+
+        .order-footer {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #ddd;
+            font-size: 11px;
+            color: #7f8c8d;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-top: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .modal-step-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: #5d6d7e;
+        }
+
+        .step-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #ddd;
+        }
+
+        .step-dot.active {
+            background-color: #3498db;
+        }
+
+        .step-text {
+            font-weight: 500;
+        }
+
+        /* Modal de ficha técnica */
+        .product-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        .product-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .product-modal-container {
+            background-color: white;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transform: translateY(20px);
+            transition: transform 0.3s;
+        }
+
+        .product-modal.active .product-modal-container {
+            transform: translateY(0);
+        }
+
+        .product-modal-header {
+            padding: 20px;
+            background-color: #2c3e50;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .product-modal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .product-modal-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .product-details {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+
+        .product-image {
+            flex: 0 0 250px;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: auto;
+            border-radius: 6px;
+            border: 1px solid #eee;
+        }
+
+        .product-info {
+            flex: 1;
+        }
+
+        .product-sku {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+
+        .product-description {
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .tech-specs {
+            margin-top: 20px;
+        }
+
+        .specs-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .specs-table th,
+        .specs-table td {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        .specs-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        /* Footer */
+        footer {
+            background-color: #2c3e50;
+            color: white;
+            padding: 25px 0;
+            margin-top: 25px;
+            flex-shrink: 0;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .footer-section {
+            flex: 1;
+            min-width: 220px;
+            margin-bottom: 15px;
+        }
+
+        .footer-section h3 {
+            font-size: 16px;
+            margin-bottom: 12px;
+            color: #3498db;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        .footer-section ul li a {
+            color: #ecf0f1;
+            text-decoration: none;
+        }
+
+        .footer-section ul li a:hover {
+            color: #3498db;
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 15px;
+            margin-top: 15px;
+            border-top: 1px solid #34495e;
+            color: #bdc3c7;
+            font-size: 12px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .main-content {
+                flex-direction: column;
+            }
+
+            .left-panel {
+                flex: 0 0 auto;
+                width: 100%;
+            }
+
+            .filters-section {
+                position: static;
+            }
+
+            .totals-footer {
+                justify-content: center;
+            }
+
+            .product-details {
+                flex-direction: column;
+            }
+
+            .product-image {
+                flex: 0 0 auto;
+                margin-bottom: 20px;
+            }
+
+            .pagination-section {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .notifications-container {
+                left: 20px;
+                right: 20px;
+                max-width: none;
+            }
+
+            .notification {
+                max-width: 100%;
+            }
+
+            .billing-form {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+
+            nav ul {
+                margin-top: 5px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            nav ul li {
+                margin: 3px 8px;
+            }
+
+            .language-selector {
+                margin-top: 10px;
+            }
+
+            .user-menu {
+                margin-top: 5px;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .filter-buttons {
+                flex-direction: column;
+            }
+
+            .totals-footer {
+                justify-content: center;
+            }
+
+            .total-item {
+                min-width: 100px;
+            }
+
+            .modal-footer {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 10px;
+            }
+
+            .table-header {
+                padding: 15px 15px 0 15px;
+            }
+
+            .totals-footer {
+                padding: 12px 15px;
+            }
+
+            .pagination-section {
+                padding: 12px 15px;
+            }
+
+            .modal-content {
+                padding: 15px;
+            }
+
+            .product-modal-content {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sistema de notificaciones -->
+    <div class="notifications-container" id="notificationsContainer"></div>
+
+    <!-- Modal del carrito -->
+    <div class="modal-overlay" id="cartModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle">Resumen del Carrito</div>
+                <button class="modal-close" id="modalClose">&times;</button>
+            </div>
+
+            <div class="modal-content">
+                <!-- Paso 1: Resumen del carrito -->
+                <div class="modal-section" id="cartSummarySection">
+                    <h3 class="modal-section-title">Productos en el Carrito</h3>
+
+                    <div id="cartSummaryContent">
+                        <!-- Los productos del carrito agrupados por puerto se cargarán aquí -->
+                    </div>
+
+                    <div class="cart-total">
+                        <div class="total-row">
+                            <span class="total-label">Subtotal:</span>
+                            <span class="total-value" id="cartSubtotal">$0.00</span>
+                        </div>
+                        <div class="total-row">
+                            <span class="total-label">IVA (19%):</span>
+                            <span class="total-value" id="cartTax">$0.00</span>
+                        </div>
+                        <div class="total-row">
+                            <span class="total-label">Envío Internacional:</span>
+                            <span class="total-value" id="cartShipping">$0.00</span>
+                        </div>
+                        <div class="total-row total-final">
+                            <span class="total-label">TOTAL:</span>
+                            <span class="total-value" id="cartTotal">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Paso 2: Datos de facturación -->
+                <div class="modal-section" id="billingSection" style="display: none;">
+                    <h3 class="modal-section-title">Datos de Facturación</h3>
+
+                    <form id="billingForm" class="billing-form">
+                        <div class="form-group">
+                            <label for="billingName">Nombre completo *</label>
+                            <input type="text" id="billingName" value="Carlos Mendoza" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="billingEmail">Email *</label>
+                            <input type="email" id="billingEmail" value="carlos.mendoza@empresa.com" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="billingPhone">Teléfono *</label>
+                            <input type="tel" id="billingPhone" value="+56 9 1234 5678" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="billingCompany">Empresa</label>
+                            <input type="text" id="billingCompany" value="Industrias Mendoza S.A.">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="billingCountry">País *</label>
+                            <select id="billingCountry" required>
+                                <option value="CL">Chile</option>
+                                <option value="AR">Argentina</option>
+                                <option value="PE">Perú</option>
+                                <option value="CO">Colombia</option>
+                                <option value="MX">México</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="billingCity">Ciudad *</label>
+                            <input type="text" id="billingCity" value="Santiago" required>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="billingAddress">Dirección completa *</label>
+                            <input type="text" id="billingAddress" value="Av. Principal 1234, Santiago" required>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="billingNotes">Notas adicionales (opcional)</label>
+                            <textarea id="billingNotes" rows="3"
+                                placeholder="Instrucciones especiales para la entrega..."></textarea>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Paso 3: Confirmación y vista previa -->
+                <div class="modal-section" id="confirmationSection" style="display: none;">
+                    <h3 class="modal-section-title">Orden de Compra Generada</h3>
+
+                    <div class="order-preview" id="orderPreview">
+                        <!-- La vista previa de la orden se generará aquí -->
+                    </div>
+
+                    <div style="text-align: center; margin-top: 20px;">
+                        <button class="btn-primary" id="downloadPdfBtn">
+                            <i class="fas fa-download"></i> Descargar Orden de Compra (PDF)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <div class="modal-step-indicator">
+                    <div class="step-dot active" id="step1Dot"></div>
+                    <div class="step-dot" id="step2Dot"></div>
+                    <div class="step-dot" id="step3Dot"></div>
+                    <div class="step-text" id="stepText">Paso 1 de 3: Resumen del carrito</div>
+                </div>
+
+                <div>
+                    <button class="btn-secondary" id="prevStepBtn" style="display: none;">Atrás</button>
+                    <button class="btn-primary" id="nextStepBtn">Continuar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de ficha técnica -->
+    <div class="product-modal" id="productModal">
+        <div class="product-modal-container">
+            <div class="product-modal-header">
+                <div class="product-modal-title" id="productModalTitle">Ficha Técnica del Producto</div>
+                <button class="modal-close" id="productModalClose">&times;</button>
+            </div>
+            <div class="product-modal-content">
+                <div class="product-details">
+                    <div class="product-image">
+                        <img src="https://via.placeholder.com/400x300?text=Product+Image" alt="Producto"
+                            id="productModalImage">
+                    </div>
+                    <div class="product-info">
+                        <h2 id="productModalName">Nombre del Producto</h2>
+                        <div class="product-sku" id="productModalSku">SKU: XXX-XXX-XXX</div>
+                        <div class="product-description" id="productModalDescription">
+                            Descripción detallada del producto con todas sus características y especificaciones
+                            técnicas.
+                        </div>
+
+                        <div class="tech-specs">
+                            <h3>Especificaciones Técnicas</h3>
+                            <table class="specs-table" id="productModalSpecs">
+                                <!-- Las especificaciones se cargarán aquí -->
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-globe-americas"></i>
+                <span id="logoText">IMEGA VENTUS</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" id="navProducts"><i class="fas fa-box"></i> <span
+                                class="nav-text">Productos</span></a></li>
+                    <li><a href="#" id="navQuotes"><i class="fas fa-file-invoice-dollar"></i> <span
+                                class="nav-text">Cotizaciones</span></a></li>
+                    <li><a href="#" id="navSupport"><i class="fas fa-headset"></i> <span
+                                class="nav-text">Soporte</span></a></li>
+                </ul>
+            </nav>
+            <div class="language-selector">
+                <button class="lang-btn active" data-lang="es">ES</button>
+                <button class="lang-btn" data-lang="en">EN</button>
+                <button class="lang-btn" data-lang="pt">PT</button>
+            </div>
+            <div class="user-menu">
+                <span id="userText">Usuario: <strong>Carlos Mendoza</strong></span>
+                <div class="cart-container">
+                    <div class="cart-icon" id="cartIcon">
+                        <i class="fas fa-shopping-cart"></i>
+                        <div class="cart-badge" id="cartBadge">0</div>
+                    </div>
+                </div>
+                <button id="logoutBtn"><i class="fas fa-sign-out-alt"></i> <span class="logout-text">Cerrar
+                        sesión</span></button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container main-content">
+        <!-- Panel izquierdo - Filtros -->
+        <div class="left-panel">
+            <div class="filters-section">
+                <h2 class="section-title" id="filtersTitle">Filtros de Búsqueda</h2>
+
+                <div class="filter-group">
+                    <label for="filterProduct" id="filterProductLabel">Producto:</label>
+                    <input type="text" id="filterProduct" placeholder="Buscar producto...">
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterSupplier" id="filterSupplierLabel">Proveedor:</label>
+                    <select id="filterSupplier">
+                        <option value="">Todos los proveedores</option>
+                        <option value="Vendor1">Vendor1</option>
+                        <option value="Vendor2">Vendor2</option>
+                        <option value="Vendor3">Vendor3</option>
+                        <option value="Vendor4">Vendor4</option>
+                        <option value="Vendor5">Vendor5</option>
+                        <option value="Vendor6">Vendor6</option>
+                        <option value="Vendor7">Vendor7</option>
+                        <option value="Vendor8">Vendor8</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterVoltage" id="filterVoltageLabel">Voltaje:</label>
+                    <select id="filterVoltage">
+                        <option value="">Todos los voltajes</option>
+                        <option value="110V">110V</option>
+                        <option value="220V">220V</option>
+                        <option value="240V">240V</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterPort" id="filterPortLabel">Puerto de Embarque:</label>
+                    <select id="filterPort">
+                        <option value="">Todos los puertos</option>
+                        <option value="NINGBO">NINGBO</option>
+                        <option value="SHUNDE">SHUNDE</option>
+                        <option value="GUANDONG">GUANDONG</option>
+                        <option value="QINGDAO">QINGDAO</option>
+                        <option value="SHANGHAI">SHANGHAI</option>
+                        <option value="GUANGZHOU">GUANGZHOU</option>
+                        <option value="NANSHA">NANSHA</option>
+                        <option value="DONGGUAN">DONGGUAN</option>
+                        <option value="HUANGPU">HUANGPU</option>
+                    </select>
+                </div>
+
+                <div class="filter-options">
+                    <button class="filter-option-btn" id="filterNew">Nuevos</button>
+                    <button class="filter-option-btn" id="filterFeatured">Destacados</button>
+                    <button class="filter-option-btn" id="filterInProgress">En Curso</button>
+                </div>
+
+                <div class="filter-buttons">
+                    <button class="btn-secondary" id="resetFilters">Limpiar filtros</button>
+                    <button class="btn-primary" id="applyFilters">Aplicar filtros</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel derecho - Tabla de productos -->
+        <div class="right-panel">
+            <!-- Tabla de productos -->
+            <div class="products-section">
+                <div class="table-header">
+                    <h2 class="section-title" id="productsTitle">Selección de Productos para Compra Internacional</h2>
+                </div>
+
+                <div class="table-container">
+                    <table id="productsTable">
+                        <thead>
+                            <tr>
+                                <th id="thProduct">Producto</th>
+                                <th id="thVoltage">Voltaje</th>
+                                <th id="thSupplier">Proveedor</th>
+                                <th id="thPort">Puerto de Embarque</th>
+                                <th id="thFactoring">Días de Factoring</th>
+                                <th id="thQuantity">Cantidad Requerida</th>
+                                <th id="thPrice">Precio Unitario (USD)</th>
+                                <th id="thWeight">Peso (kg)</th>
+                                <th id="thVolume">Volumen (m³)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTableBody">
+                            <!-- Los productos se cargarán aquí dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Footer de totales -->
+                <div class="totals-footer" id="totalsFooter">
+                    <div class="total-item">
+                        <div class="total-label" id="totalProductsLabel">Total Productos</div>
+                        <div class="total-value"><span id="totalProducts">0</span></div>
+                    </div>
+                    <div class="total-item">
+                        <div class="total-label" id="totalQuantityLabel">Total Cantidad</div>
+                        <div class="total-value"><span id="totalQuantity">0</span></div>
+                    </div>
+                    <div class="total-item">
+                        <div class="total-label" id="totalWeightLabel">Total Peso</div>
+                        <div class="total-value"><span id="totalWeight">0</span><span class="total-unit"> kg</span>
+                        </div>
+                    </div>
+                    <div class="total-item">
+                        <div class="total-label" id="totalVolumeLabel">Total Volumen</div>
+                        <div class="total-value"><span id="totalVolume">0</span><span class="total-unit"> m³</span>
+                        </div>
+                    </div>
+                    <div class="total-item">
+                        <div class="total-label" id="totalPriceLabel">Total Precio</div>
+                        <div class="total-value">$<span id="totalPrice">0.00</span></div>
+                    </div>
+                </div>
+
+                <!-- Paginación -->
+                <div class="pagination-section">
+                    <div class="pagination-info" id="paginationInfo">
+                        Mostrando 0 de 0 productos
+                    </div>
+                    <div class="pagination-controls" id="paginationControls">
+                        <!-- Los controles de paginación se generarán dinámicamente -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-content">
+            <div class="footer-section">
+                <h3>IMEGA VENTUS</h3>
+                <p id="footerDescription">Portal de compras internacionales para empresas industriales y de manufactura.
+                </p>
+            </div>
+            <div class="footer-section">
+                <h3 id="footerQuickLinks">Enlaces rápidos</h3>
+                <ul>
+                    <li><a href="#" id="footerHowToBuy">Cómo comprar</a></li>
+                    <li><a href="#" id="footerTerms">Términos y condiciones</a></li>
+                    <li><a href="#" id="footerPrivacy">Política de privacidad</a></li>
+                    <li><a href="#" id="footerFAQ">Preguntas frecuentes</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3 id="footerContact">Contacto</h3>
+                <ul>
+                    <li><i class="fas fa-phone"></i> +1 (555) 123-4567</li>
+                    <li><i class="fas fa-envelope"></i> info@imegaventus.com</li>
+                    <li><i class="fas fa-map-marker-alt"></i> Av. Principal 123, Ciudad</li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3 id="footerFollow">Síguenos</h3>
+                <ul>
+                    <li><a href="#"><i class="fab fa-linkedin"></i> LinkedIn</a></li>
+                    <li><a href="#"><i class="fab fa-twitter"></i> Twitter</a></li>
+                    <li><a href="#"><i class="fab fa-facebook"></i> Facebook</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="container copyright">
+            <p id="copyrightText">&copy; 2023 IMEGA VENTUS - Portal de Compra Internacional. Todos los derechos
+                reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Configuración de idiomas
+        const translations = {
+            es: {
+                // Header
+                logoText: "IMEGA VENTUS",
+                navProducts: "Productos",
+                navQuotes: "Cotizaciones",
+                navSupport: "Soporte",
+                userText: "Usuario:",
+                logoutText: "Cerrar sesión",
+
+                // Filtros
+                filtersTitle: "Filtros de Búsqueda",
+                filterProductLabel: "Producto:",
+                filterProductPlaceholder: "Buscar producto...",
+                filterSupplierLabel: "Proveedor:",
+                filterVoltageLabel: "Voltaje:",
+                filterPortLabel: "Puerto de Embarque:",
+                filterNew: "Nuevos",
+                filterFeatured: "Destacados",
+                filterInProgress: "En Curso",
+                resetFilters: "Limpiar filtros",
+                applyFilters: "Aplicar filtros",
+
+                // Tabla
+                productsTitle: "Selección de Productos para Compra Internacional",
+                thProduct: "Producto",
+                thVoltage: "Voltaje",
+                thSupplier: "Proveedor",
+                thPort: "Puerto de Embarque",
+                thFactoring: "Días de Factoring",
+                thQuantity: "Cantidad Requerida",
+                thPrice: "Precio Unitario (USD)",
+                thWeight: "Peso (kg)",
+                thVolume: "Volumen (m³)",
+
+                // Totales
+                totalProductsLabel: "Total Productos",
+                totalQuantityLabel: "Total Cantidad",
+                totalWeightLabel: "Total Peso",
+                totalVolumeLabel: "Total Volumen",
+                totalPriceLabel: "Total Precio",
+
+                // Modal Carrito
+                modalTitleCart: "Resumen del Carrito",
+                modalTitleBilling: "Datos de Facturación",
+                modalTitleConfirmation: "Orden de Compra Generada",
+                cartSectionTitle: "Productos en el Carrito",
+                billingSectionTitle: "Datos de Facturación",
+                confirmationSectionTitle: "Orden de Compra Generada",
+                cartTableHeaders: ["Producto", "Voltaje", "Proveedor", "Cantidad", "Precio Unit.", "Total", "Acción"],
+                billingLabels: {
+                    name: "Nombre completo *",
+                    email: "Email *",
+                    phone: "Teléfono *",
+                    company: "Empresa",
+                    country: "País *",
+                    city: "Ciudad *",
+                    address: "Dirección completa *",
+                    notes: "Notas adicionales (opcional)"
+                },
+                cartTotals: {
+                    subtotal: "Subtotal:",
+                    tax: "IVA (19%):",
+                    shipping: "Envío Internacional:",
+                    total: "TOTAL:"
+                },
+                stepTexts: [
+                    "Paso 1 de 3: Resumen del carrito",
+                    "Paso 2 de 3: Datos de facturación",
+                    "Paso 3 de 3: Confirmación"
+                ],
+                prevStep: "Atrás",
+                nextStep1: "Continuar con Facturación",
+                nextStep2: "Confirmar y Generar Orden",
+                nextStep3: "Finalizar",
+                downloadPdf: "Descargar Orden de Compra (PDF)",
+
+                // Modal Producto
+                productModalTitle: "Ficha Técnica del Producto",
+                specsTitle: "Especificaciones Técnicas",
+
+                // Notificaciones
+                notifications: {
+                    cartEmpty: "Carrito vacío",
+                    cartEmptyMessage: "No hay productos en el carrito. Agregue productos para continuar.",
+                    filtersCleared: "Filtros limpiados",
+                    filtersClearedMessage: "Se han restablecido todos los filtros de búsqueda.",
+                    productAdded: "✓ Producto añadido",
+                    productRemoved: "✗ Producto eliminado",
+                    quantityUpdated: "↻ Cantidad actualizada",
+                    purchaseCompleted: "Compra completada",
+                    purchaseCompletedMessage: "Su orden de compra ha sido procesada exitosamente.",
+                    pdfGenerated: "PDF generado",
+                    pdfGeneratedMessage: "La orden de compra se ha descargado exitosamente."
+                },
+
+                // Footer
+                footerDescription: "Portal de compras internacionales para empresas industriales y de manufactura.",
+                footerQuickLinks: "Enlaces rápidos",
+                footerHowToBuy: "Cómo comprar",
+                footerTerms: "Términos y condiciones",
+                footerPrivacy: "Política de privacidad",
+                footerFAQ: "Preguntas frecuentes",
+                footerContact: "Contacto",
+                footerFollow: "Síguenos",
+                copyrightText: "© 2023 IMEGA VENTUS - Portal de Compra Internacional. Todos los derechos reservados."
+            },
+            en: {
+                logoText: "IMEGA VENTUS",
+                navProducts: "Products",
+                navQuotes: "Quotes",
+                navSupport: "Support",
+                userText: "User:",
+                logoutText: "Logout",
+
+                filtersTitle: "Search Filters",
+                filterProductLabel: "Product:",
+                filterProductPlaceholder: "Search product...",
+                filterSupplierLabel: "Supplier:",
+                filterVoltageLabel: "Voltage:",
+                filterPortLabel: "Shipping Port:",
+                filterNew: "New",
+                filterFeatured: "Featured",
+                filterInProgress: "In Progress",
+                resetFilters: "Clear filters",
+                applyFilters: "Apply filters",
+
+                productsTitle: "Product Selection for International Purchase",
+                thProduct: "Product",
+                thVoltage: "Voltage",
+                thSupplier: "Supplier",
+                thPort: "Shipping Port",
+                thFactoring: "Factoring Days",
+                thQuantity: "Required Quantity",
+                thPrice: "Unit Price (USD)",
+                thWeight: "Weight (kg)",
+                thVolume: "Volume (m³)",
+
+                totalProductsLabel: "Total Products",
+                totalQuantityLabel: "Total Quantity",
+                totalWeightLabel: "Total Weight",
+                totalVolumeLabel: "Total Volume",
+                totalPriceLabel: "Total Price",
+
+                modalTitleCart: "Cart Summary",
+                modalTitleBilling: "Billing Information",
+                modalTitleConfirmation: "Purchase Order Generated",
+                cartSectionTitle: "Products in Cart",
+                billingSectionTitle: "Billing Information",
+                confirmationSectionTitle: "Purchase Order Generated",
+                cartTableHeaders: ["Product", "Voltage", "Supplier", "Quantity", "Unit Price", "Total", "Action"],
+                billingLabels: {
+                    name: "Full Name *",
+                    email: "Email *",
+                    phone: "Phone *",
+                    company: "Company",
+                    country: "Country *",
+                    city: "City *",
+                    address: "Full Address *",
+                    notes: "Additional Notes (optional)"
+                },
+                cartTotals: {
+                    subtotal: "Subtotal:",
+                    tax: "VAT (19%):",
+                    shipping: "International Shipping:",
+                    total: "TOTAL:"
+                },
+                stepTexts: [
+                    "Step 1 of 3: Cart summary",
+                    "Step 2 of 3: Billing information",
+                    "Step 3 of 3: Confirmation"
+                ],
+                prevStep: "Back",
+                nextStep1: "Continue to Billing",
+                nextStep2: "Confirm and Generate Order",
+                nextStep3: "Finish",
+                downloadPdf: "Download Purchase Order (PDF)",
+
+                productModalTitle: "Product Technical Sheet",
+                specsTitle: "Technical Specifications",
+
+                notifications: {
+                    cartEmpty: "Empty cart",
+                    cartEmptyMessage: "There are no products in the cart. Add products to continue.",
+                    filtersCleared: "Filters cleared",
+                    filtersClearedMessage: "All search filters have been reset.",
+                    productAdded: "✓ Product added",
+                    productRemoved: "✗ Product removed",
+                    quantityUpdated: "↻ Quantity updated",
+                    purchaseCompleted: "Purchase completed",
+                    purchaseCompletedMessage: "Your purchase order has been successfully processed.",
+                    pdfGenerated: "PDF generated",
+                    pdfGeneratedMessage: "The purchase order has been downloaded successfully."
+                },
+
+                footerDescription: "International purchasing portal for industrial and manufacturing companies.",
+                footerQuickLinks: "Quick Links",
+                footerHowToBuy: "How to buy",
+                footerTerms: "Terms and conditions",
+                footerPrivacy: "Privacy policy",
+                footerFAQ: "FAQ",
+                footerContact: "Contact",
+                footerFollow: "Follow us",
+                copyrightText: "© 2023 IMEGA VENTUS - International Purchase Portal. All rights reserved."
+            },
+            pt: {
+                logoText: "IMEGA VENTUS",
+                navProducts: "Produtos",
+                navQuotes: "Cotações",
+                navSupport: "Suporte",
+                userText: "Usuário:",
+                logoutText: "Sair",
+
+                filtersTitle: "Filtros de Busca",
+                filterProductLabel: "Produto:",
+                filterProductPlaceholder: "Buscar produto...",
+                filterSupplierLabel: "Fornecedor:",
+                filterVoltageLabel: "Voltagem:",
+                filterPortLabel: "Porto de Embarque:",
+                filterNew: "Novos",
+                filterFeatured: "Destacados",
+                filterInProgress: "Em Andamento",
+                resetFilters: "Limpar filtros",
+                applyFilters: "Aplicar filtros",
+
+                productsTitle: "Seleção de Produtos para Compra Internacional",
+                thProduct: "Produto",
+                thVoltage: "Voltagem",
+                thSupplier: "Fornecedor",
+                thPort: "Porto de Embarque",
+                thFactoring: "Dias de Factoring",
+                thQuantity: "Quantidade Requerida",
+                thPrice: "Preço Unitário (USD)",
+                thWeight: "Peso (kg)",
+                thVolume: "Volume (m³)",
+
+                totalProductsLabel: "Total Produtos",
+                totalQuantityLabel: "Total Quantidade",
+                totalWeightLabel: "Total Peso",
+                totalVolumeLabel: "Total Volume",
+                totalPriceLabel: "Total Preço",
+
+                modalTitleCart: "Resumo do Carrinho",
+                modalTitleBilling: "Dados de Faturamento",
+                modalTitleConfirmation: "Ordem de Compra Gerada",
+                cartSectionTitle: "Produtos no Carrinho",
+                billingSectionTitle: "Dados de Faturamento",
+                confirmationSectionTitle: "Ordem de Compra Gerada",
+                cartTableHeaders: ["Produto", "Voltagem", "Fornecedor", "Quantidade", "Preço Unit.", "Total", "Ação"],
+                billingLabels: {
+                    name: "Nome completo *",
+                    email: "Email *",
+                    phone: "Telefone *",
+                    company: "Empresa",
+                    country: "País *",
+                    city: "Cidade *",
+                    address: "Endereço completo *",
+                    notes: "Notas adicionais (opcional)"
+                },
+                cartTotals: {
+                    subtotal: "Subtotal:",
+                    tax: "IVA (19%):",
+                    shipping: "Envio Internacional:",
+                    total: "TOTAL:"
+                },
+                stepTexts: [
+                    "Passo 1 de 3: Resumo do carrinho",
+                    "Passo 2 de 3: Dados de faturamento",
+                    "Passo 3 de 3: Confirmação"
+                ],
+                prevStep: "Voltar",
+                nextStep1: "Continuar com Faturamento",
+                nextStep2: "Confirmar e Gerar Ordem",
+                nextStep3: "Finalizar",
+                downloadPdf: "Baixar Ordem de Compra (PDF)",
+
+                productModalTitle: "Ficha Técnica do Produto",
+                specsTitle: "Especificações Técnicas",
+
+                notifications: {
+                    cartEmpty: "Carrinho vazio",
+                    cartEmptyMessage: "Não há produtos no carrinho. Adicione produtos para continuar.",
+                    filtersCleared: "Filtros limpos",
+                    filtersClearedMessage: "Todos os filtros de busca foram redefinidos.",
+                    productAdded: "✓ Produto adicionado",
+                    productRemoved: "✗ Produto removido",
+                    quantityUpdated: "↻ Quantidade atualizada",
+                    purchaseCompleted: "Compra concluída",
+                    purchaseCompletedMessage: "Sua ordem de compra foi processada com sucesso.",
+                    pdfGenerated: "PDF gerado",
+                    pdfGeneratedMessage: "A ordem de compra foi baixada com sucesso."
+                },
+
+                footerDescription: "Portal de compras internacionais para empresas industriais e de manufatura.",
+                footerQuickLinks: "Links rápidos",
+                footerHowToBuy: "Como comprar",
+                footerTerms: "Termos e condições",
+                footerPrivacy: "Política de privacidade",
+                footerFAQ: "Perguntas frequentes",
+                footerContact: "Contato",
+                footerFollow: "Siga-nos",
+                copyrightText: "© 2023 IMEGA VENTUS - Portal de Compra Internacional. Todos os direitos reservados."
+            }
+        };
+
+        let currentLanguage = 'es';
+
+        // Función para cambiar el idioma
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+
+            // Actualizar botones de idioma
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                if (btn.dataset.lang === lang) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            // Actualizar textos
+            const t = translations[lang];
+
+            // Header
+            document.getElementById('logoText').textContent = t.logoText;
+            document.getElementById('navProducts').querySelector('.nav-text').textContent = t.navProducts;
+            document.getElementById('navQuotes').querySelector('.nav-text').textContent = t.navQuotes;
+            document.getElementById('navSupport').querySelector('.nav-text').textContent = t.navSupport;
+            document.getElementById('userText').innerHTML = `${t.userText} <strong>Carlos Mendoza</strong>`;
+            document.querySelector('.logout-text').textContent = t.logoutText;
+
+            // Filtros
+            document.getElementById('filtersTitle').textContent = t.filtersTitle;
+            document.getElementById('filterProductLabel').textContent = t.filterProductLabel;
+            document.getElementById('filterProduct').placeholder = t.filterProductPlaceholder;
+            document.getElementById('filterSupplierLabel').textContent = t.filterSupplierLabel;
+            document.getElementById('filterVoltageLabel').textContent = t.filterVoltageLabel;
+            document.getElementById('filterPortLabel').textContent = t.filterPortLabel;
+            document.getElementById('filterNew').textContent = t.filterNew;
+            document.getElementById('filterFeatured').textContent = t.filterFeatured;
+            document.getElementById('filterInProgress').textContent = t.filterInProgress;
+            document.getElementById('resetFilters').textContent = t.resetFilters;
+            document.getElementById('applyFilters').textContent = t.applyFilters;
+
+            // Tabla
+            document.getElementById('productsTitle').textContent = t.productsTitle;
+            document.getElementById('thProduct').textContent = t.thProduct;
+            document.getElementById('thVoltage').textContent = t.thVoltage;
+            document.getElementById('thSupplier').textContent = t.thSupplier;
+            document.getElementById('thPort').textContent = t.thPort;
+            document.getElementById('thFactoring').textContent = t.thFactoring;
+            document.getElementById('thQuantity').textContent = t.thQuantity;
+            document.getElementById('thPrice').textContent = t.thPrice;
+            document.getElementById('thWeight').textContent = t.thWeight;
+            document.getElementById('thVolume').textContent = t.thVolume;
+
+            // Totales
+            document.getElementById('totalProductsLabel').textContent = t.totalProductsLabel;
+            document.getElementById('totalQuantityLabel').textContent = t.totalQuantityLabel;
+            document.getElementById('totalWeightLabel').textContent = t.totalWeightLabel;
+            document.getElementById('totalVolumeLabel').textContent = t.totalVolumeLabel;
+            document.getElementById('totalPriceLabel').textContent = t.totalPriceLabel;
+
+            // Footer
+            document.getElementById('footerDescription').textContent = t.footerDescription;
+            document.getElementById('footerQuickLinks').textContent = t.footerQuickLinks;
+            document.getElementById('footerHowToBuy').textContent = t.footerHowToBuy;
+            document.getElementById('footerTerms').textContent = t.footerTerms;
+            document.getElementById('footerPrivacy').textContent = t.footerPrivacy;
+            document.getElementById('footerFAQ').textContent = t.footerFAQ;
+            document.getElementById('footerContact').textContent = t.footerContact;
+            document.getElementById('footerFollow').textContent = t.footerFollow;
+            document.getElementById('copyrightText').textContent = t.copyrightText;
+
+            // Re-renderizar la tabla para actualizar nombres de productos
+            renderProductsTable();
+
+            // Re-renderizar el modal del carrito si está abierto
+            if (document.getElementById('cartModal').classList.contains('active')) {
+                updateCartModal();
+            }
+        }
+
+        // Datos de productos disponibles con SKUs diferentes por voltaje
+        const productsData = [
+            {
+                id: 100098,
+                name: {
+                    es: "DESHIDRATADOR DE ALIMENTOS BDA020",
+                    en: "FOOD DEHYDRATOR BDA020",
+                    pt: "DESIDRATADOR DE ALIMENTOS BDA020"
+                },
+                voltage: "110V",
+                supplier: "Vendor1",
+                port: "NINGBO",
+                factoringDays: 50,
+                price: 89.99,
+                weight: 3.2,
+                volume: 0.45,
+                sku: "DES-BDA020-110V",
+                isNew: true,
+                isFeatured: false,
+                inProgress: false,
+                inCart: false,
+                quantity: 0,
+                description: {
+                    es: "Deshidratador de alimentos profesional con 5 bandejas, temperatura ajustable de 35°C a 70°C y temporizador digital de 24 horas.",
+                    en: "Professional food dehydrator with 5 trays, adjustable temperature from 35°C to 70°C and 24-hour digital timer.",
+                    pt: "Desidratador de alimentos profissional com 5 bandejas, temperatura ajustável de 35°C a 70°C e timer digital de 24 horas."
+                },
+                specs: {
+                    es: {
+                        "Potencia": "600W",
+                        "Temperatura": "35-70°C",
+                        "Bandejas": "5",
+                        "Material": "Acero inoxidable",
+                        "Garantía": "2 años"
+                    },
+                    en: {
+                        "Power": "600W",
+                        "Temperature": "35-70°C",
+                        "Trays": "5",
+                        "Material": "Stainless steel",
+                        "Warranty": "2 years"
+                    },
+                    pt: {
+                        "Potência": "600W",
+                        "Temperatura": "35-70°C",
+                        "Bandejas": "5",
+                        "Material": "Aço inoxidável",
+                        "Garantia": "2 anos"
+                    }
+                }
+            },
+            {
+                id: 100099,
+                name: {
+                    es: "DESHIDRATADOR DE ALIMENTOS BDA020",
+                    en: "FOOD DEHYDRATOR BDA020",
+                    pt: "DESIDRATADOR DE ALIMENTOS BDA020"
+                },
+                voltage: "220V",
+                supplier: "Vendor1",
+                port: "NINGBO",
+                factoringDays: 50,
+                price: 92.99,
+                weight: 3.2,
+                volume: 0.45,
+                sku: "DES-BDA020-220V",
+                isNew: true,
+                isFeatured: false,
+                inProgress: false,
+                inCart: false,
+                quantity: 0,
+                description: {
+                    es: "Deshidratador de alimentos profesional con 5 bandejas, temperatura ajustable de 35°C a 70°C y temporizador digital de 24 horas.",
+                    en: "Professional food dehydrator with 5 trays, adjustable temperature from 35°C to 70°C and 24-hour digital timer.",
+                    pt: "Desidratador de alimentos profissional com 5 bandejas, temperatura ajustável de 35°C a 70°C e timer digital de 24 horas."
+                },
+                specs: {
+                    es: {
+                        "Potencia": "600W",
+                        "Temperatura": "35-70°C",
+                        "Bandejas": "5",
+                        "Material": "Acero inoxidable",
+                        "Garantía": "2 años"
+                    },
+                    en: {
+                        "Power": "600W",
+                        "Temperature": "35-70°C",
+                        "Trays": "5",
+                        "Material": "Stainless steel",
+                        "Warranty": "2 years"
+                    },
+                    pt: {
+                        "Potência": "600W",
+                        "Temperatura": "35-70°C",
+                        "Bandejas": "5",
+                        "Material": "Aço inoxidável",
+                        "Garantia": "2 anos"
+                    }
+                }
+            },
+            {
+                id: 100151,
+                name: {
+                    es: "YOGHURT MAKER PRO BYMP048",
+                    en: "YOGURT MAKER PRO BYMP048",
+                    pt: "FAZEDOR DE IOGURTE PRO BYMP048"
+                },
+                voltage: "220V",
+                supplier: "Vendor1",
+                port: "NINGBO",
+                factoringDays: 50,
+                price: 72.50,
+                weight: 2.8,
+                volume: 0.38,
+                sku: "YOG-BYMP048-220V",
+                isNew: false,
+                isFeatured: true,
+                inProgress: false,
+                inCart: false,
+                quantity: 0,
+                description: {
+                    es: "Máquina para hacer yogurt con 7 frascos de vidrio, control de temperatura digital y programación de 2 a 12 horas.",
+                    en: "Yogurt maker with 7 glass jars, digital temperature control and programming from 2 to 12 hours.",
+                    pt: "Fazedor de iogurte com 7 potes de vidro, controle digital de temperatura e programação de 2 a 12 horas."
+                },
+                specs: {
+                    es: {
+                        "Potencia": "25W",
+                        "Capacidad": "7 frascos x 150ml",
+                        "Tiempo": "2-12 horas",
+                        "Material": "Plástico ABS + vidrio",
+                        "Garantía": "1 año"
+                    },
+                    en: {
+                        "Power": "25W",
+                        "Capacity": "7 jars x 150ml",
+                        "Time": "2-12 hours",
+                        "Material": "ABS plastic + glass",
+                        "Warranty": "1 year"
+                    },
+                    pt: {
+                        "Potência": "25W",
+                        "Capacidade": "7 potes x 150ml",
+                        "Tempo": "2-12 horas",
+                        "Material": "Plástico ABS + vidro",
+                        "Garantia": "1 ano"
+                    }
+                }
+            },
+            {
+                id: 100124,
+                name: {
+                    es: "BLANIK MINI WAFLE BMW079",
+                    en: "BLANIK MINI WAFFLE BMW079",
+                    pt: "BLANIK MINI WAFFLE BMW079"
+                },
+                voltage: "110V",
+                supplier: "Vendor1",
+                port: "NINGBO",
+                factoringDays: 50,
+                price: 45.75,
+                weight: 1.5,
+                volume: 0.25,
+                sku: "WAF-BMW079-110V",
+                isNew: false,
+                isFeatured: false,
+                inProgress: true,
+                inCart: false,
+                quantity: 0,
+                description: {
+                    es: "Wafflera mini para waffles de forma corazón, antiadherente y luz indicadora de temperatura.",
+                    en: "Mini waffle maker for heart-shaped waffles, non-stick and temperature indicator light.",
+                    pt: "Fazedor de waffle mini para waffles em forma de coração, antiaderente e luz indicadora de temperatura."
+                },
+                specs: {
+                    es: {
+                        "Potencia": "700W",
+                        "Capacidad": "2 waffles",
+                        "Material": "Antiadherente",
+                        "Indicador": "Luz de temperatura",
+                        "Garantía": "1 año"
+                    },
+                    en: {
+                        "Power": "700W",
+                        "Capacity": "2 waffles",
+                        "Material": "Non-stick",
+                        "Indicator": "Temperature light",
+                        "Warranty": "1 year"
+                    },
+                    pt: {
+                        "Potência": "700W",
+                        "Capacidade": "2 waffles",
+                        "Material": "Antiaderente",
+                        "Indicador": "Luz de temperatura",
+                        "Garantia": "1 ano"
+                    }
+                }
+            },
+            {
+                id: 100802,
+                name: {
+                    es: "BANDEJA PERFORADA 58X68",
+                    en: "PERFORATED TRAY 58X68",
+                    pt: "BANDEJA PERFURADA 58X68"
+                },
+                voltage: "220V",
+                supplier: "Vendor1",
+                port: "NINGBO",
+                factoringDays: 50,
+                price: 15.20,
+                weight: 0.8,
+                volume: 0.15,
+                sku: "BAN-58X68-220V",
+                isNew: true,
+                isFeatured: false,
+                inProgress: false,
+                inCart: false,
+                quantity: 0,
+                description: {
+                    es: "Bandeja perforada para deshidratador de alimentos, dimensiones 58x68 cm, material de acero inoxidable.",
+                    en: "Perforated tray for food dehydrator, dimensions 58x68 cm, stainless steel material.",
+                    pt: "Bandeja perfurada para desidratador de alimentos, dimensões 58x68 cm, material de aço inoxidável."
+                },
+                specs: {
+                    es: {
+                        "Dimensiones": "58x68 cm",
+                        "Material": "Acero inoxidable 304",
+                        "Espesor": "0.8 mm",
+                        "Perforaciones": "3 mm",
+                        "Peso": "800 g"
+                    },
+                    en: {
+                        "Dimensions": "58x68 cm",
+                        "Material": "Stainless steel 304",
+                        "Thickness": "0.8 mm",
+                        "Perforations": "3 mm",
+                        "Weight": "800 g"
+                    },
+                    pt: {
+                        "Dimensões": "58x68 cm",
+                        "Material": "Aço inoxidável 304",
+                        "Espessura": "0.8 mm",
+                        "Perfurações": "3 mm",
+                        "Peso": "800 g"
+                    }
+                }
+            },
+            {
+                id: 101947,
+                name: {
+                    es: "MINI WAFFLE CERAMICA MENTA",
+                    en: "MINI CERAMIC WAFFLE MINT",
+                    pt: "MINI WAFFLE CERÂMICA MENTA"
+                },
+                voltage: "240V",
+                supplier: "Vendor1",
+                port: "NINGBO",
+                factoringDays: 50,
+                price: 38.90,
+                weight: 1.2,
+                volume: 0.22,
+                sku: "WAF-CER-MENTA-240V",
+                isNew: false,
+                isFeatured: true,
+                inProgress: false,
+                inCart: false,
+                quantity: 0,
+                description: {
+                    es: "Wafflera mini con revestimiento cerámico antiadherente, color menta, luz indicadora y apagado automático.",
+                    en: "Mini waffle maker with ceramic non-stick coating, mint color, indicator light and automatic shut-off.",
+                    pt: "Fazedor de waffle mini com revestimento cerâmico antiaderente, cor menta, luz indicadora e desligamento automático."
+                },
+                specs: {
+                    es: {
+                        "Potencia": "650W",
+                        "Revestimiento": "Cerámico",
+                        "Color": "Menta",
+                        "Apagado": "Automático",
+                        "Garantía": "2 años"
+                    },
+                    en: {
+                        "Power": "650W",
+                        "Coating": "Ceramic",
+                        "Color": "Mint",
+                        "Shut-off": "Automatic",
+                        "Warranty": "2 years"
+                    },
+                    pt: {
+                        "Potência": "650W",
+                        "Revestimento": "Cerâmico",
+                        "Cor": "Menta",
+                        "Desligamento": "Automático",
+                        "Garantia": "2 anos"
+                    }
+                }
+            },
+            {
+                id: 100744,
+                name: {
+                    es: "VITRINA REFRIGERADA RTW-100",
+                    en: "REFRIGERATED DISPLAY CASE RTW-100",
+                    pt: "VITRINE REFRIGERADA RTW-100"
+                },
+                voltage: "220V",
+                supplier: "Vendor2",
+                port: "NINGBO",
+                factoringDays: 60,
+                price: 850.00,
+                weight: 45.5,
+                volume: 6.80,
+                sku: "VIT-RTW100-220V",
+                isNew: false,
+                isFeatured: false,
+                inProgress: true,
+                inCart: false,
+                quantity: 0,
+                description: {
+                    es: "Vitrina refrigerada para exhibición de alimentos, 1.5 metros, iluminación LED y control de temperatura digital.",
+                    en: "Refrigerated display case for food display, 1.5 meters, LED lighting and digital temperature control.",
+                    pt: "Vitrine refrigerada para exibição de alimentos, 1.5 metros, iluminação LED e controle digital de temperatura."
+                },
+                specs: {
+                    es: {
+                        "Potencia": "350W",
+                        "Temperatura": "2-8°C",
+                        "Dimensiones": "150x80x60 cm",
+                        "Iluminación": "LED",
+                        "Garantía": "3 años"
+                    },
+                    en: {
+                        "Power": "350W",
+                        "Temperature": "2-8°C",
+                        "Dimensions": "150x80x60 cm",
+                        "Lighting": "LED",
+                        "Warranty": "3 years"
+                    },
+                    pt: {
+                        "Potência": "350W",
+                        "Temperatura": "2-8°C",
+                        "Dimensões": "150x80x60 cm",
+                        "Iluminação": "LED",
+                        "Garantia": "3 anos"
+                    }
+                }
+            },
+            {
+                id: 101554,
+                name: {
+                    es: "HORNO COCCION ACELERADA G1 3000W HSO G1",
+                    en: "ACCELERATED COOKING OVEN G1 3000W HSO G1",
+                    pt: "FORNO COZIMENTO ACELERADO G1 3000W HSO G1"
+                },
+                voltage: "220V",
+                supplier: "Vendor3",
+                port: "SHUNDE",
+                factoringDays: 35,
+                price: 320.75,
+                weight: 15.2,
+                volume: 2.25,
+                sku: "HOR-G1-220V",
+                isNew: true,
+                isFeatured: true,
+                inProgress: false,
+                inCart: false,
+                quantity: 0,
+                description: {
+                    es: "Horno de cocción acelerada con convección forzada, capacidad 10 bandejas, pantalla digital y programación.",
+                    en: "Accelerated cooking oven with forced convection, 10 tray capacity, digital display and programming.",
+                    pt: "Forno de cozimento acelerado com convecção forçada, capacidade 10 bandejas, display digital e programação."
+                },
+                specs: {
+                    es: {
+                        "Potencia": "3000W",
+                        "Capacidad": "10 bandejas",
+                        "Temperatura": "50-250°C",
+                        "Convección": "Forzada",
+                        "Garantía": "2 años"
+                    },
+                    en: {
+                        "Power": "3000W",
+                        "Capacity": "10 trays",
+                        "Temperature": "50-250°C",
+                        "Convection": "Forced",
+                        "Warranty": "2 years"
+                    },
+                    pt: {
+                        "Potência": "3000W",
+                        "Capacidade": "10 bandejas",
+                        "Temperatura": "50-250°C",
+                        "Convecção": "Forçada",
+                        "Garantia": "2 anos"
+                    }
+                }
+            },
+            {
+                id: 100653,
+                name: {
+                    es: "CONSERVADORA TAPA DE VIDRIO CTV-210",
+                    en: "GLASS TOP COOLER CTV-210",
+                    pt: "CONSERVADORA TAMPA DE VIDRO CTV-210"
+                },
+                voltage: "110V",
+                supplier: "Vendor4",
+                port: "QINGDAO",
+                factoringDays: 35,
+                price: 280.50,
+                weight: 22.5,
+                volume: 3.40,
+                sku: "CON-CTV210-110V",
+                isNew: false,
+                isFeatured: false,
+                inProgress: true,
+                inCart: false,
+                quantity: 0,
+                description: {
+                    es: "Conservadora con tapa de vidrio templado, capacidad 210 litros, temperatura 0-10°C y eficiencia energética A+.",
+                    en: "Cooler with tempered glass lid, 210 liter capacity, temperature 0-10°C and energy efficiency A+.",
+                    pt: "Conservadora com tampa de vidro temperado, capacidade 210 litros, temperatura 0-10°C e eficiência energética A+."
+                },
+                specs: {
+                    es: {
+                        "Capacidad": "210 litros",
+                        "Temperatura": "0-10°C",
+                        "Eficiencia": "A+",
+                        "Material": "Poliestireno",
+                        "Garantía": "2 años"
+                    },
+                    en: {
+                        "Capacity": "210 liters",
+                        "Temperature": "0-10°C",
+                        "Efficiency": "A+",
+                        "Material": "Polystyrene",
+                        "Warranty": "2 years"
+                    },
+                    pt: {
+                        "Capacidade": "210 litros",
+                        "Temperatura": "0-10°C",
+                        "Eficiência": "A+",
+                        "Material": "Poliestireno",
+                        "Garantia": "2 anos"
+                    }
+                }
+            },
+            {
+                id: 100763,
+                name: {
+                    es: "VITRINA PANORAMICA REFRIG. FER-1500 PRO",
+                    en: "PANORAMIC REFRIGERATED DISPLAY FER-1500 PRO",
+                    pt: "VITRINE PANORÂMICA REFRIG. FER-1500 PRO"
+                },
+                voltage: "240V",
+                supplier: "Vendor5",
+                port: "SHANGHAI",
+                factoringDays: 45,
+                price: 1350.00,
+                weight: 75.5,
+                volume: 10.50,
+                sku: "VIT-FER1500-240V",
+                isNew: false,
+                isFeatured: true,
+                inProgress: false,
+                inCart: false,
+                quantity: 0,
+                description: {
+                    es: "Vitrina panorámica refrigerada profesional, 1.5 metros, doble vidrio, iluminación LED RGB y control remoto.",
+                    en: "Professional panoramic refrigerated display, 1.5 meters, double glass, RGB LED lighting and remote control.",
+                    pt: "Vitrine panorâmica refrigerada profissional, 1.5 metros, vidro duplo, iluminação LED RGB e controle remoto."
+                },
+                specs: {
+                    es: {
+                        "Potencia": "450W",
+                        "Temperatura": "1-10°C",
+                        "Iluminación": "LED RGB",
+                        "Control": "Remoto digital",
+                        "Garantía": "3 años"
+                    },
+                    en: {
+                        "Power": "450W",
+                        "Temperature": "1-10°C",
+                        "Lighting": "RGB LED",
+                        "Control": "Digital remote",
+                        "Warranty": "3 years"
+                    },
+                    pt: {
+                        "Potência": "450W",
+                        "Temperatura": "1-10°C",
+                        "Iluminação": "LED RGB",
+                        "Controle": "Remoto digital",
+                        "Garantia": "3 anos"
+                    }
+                }
+            },
+            {
+                id: 100136,
+                name: {
+                    es: "WAFFLE MAKER BWM032",
+                    en: "WAFFLE MAKER BWM032",
+                    pt: "FAZEDOR DE WAFFLE BWM032"
+                },
+                voltage: "110V",
+                supplier: "Vendor6",
+                port: "NINGBO",
+                factoringDays: 45,
+                price: 52.30,
+                weight: 2.2,
+                volume: 0.35,
+                sku: "WAF-BWM032-110V",
+                isNew: true,
+                isFeatured: false,
+                inProgress: false,
+                inCart: false,
+                quantity: 0,
+                description: {
+                    es: "Wafflera profesional con placas intercambiables, temperatura ajustable y indicador de temperatura LED.",
+                    en: "Professional waffle maker with interchangeable plates, adjustable temperature and LED temperature indicator.",
+                    pt: "Fazedor de waffle profissional com placas intercambiáveis, temperatura ajustável e indicador de temperatura LED."
+                },
+                specs: {
+                    es: {
+                        "Potencia": "900W",
+                        "Placas": "Intercambiables",
+                        "Temperatura": "Ajustable",
+                        "Indicador": "LED",
+                        "Garantía": "1 año"
+                    },
+                    en: {
+                        "Power": "900W",
+                        "Plates": "Interchangeable",
+                        "Temperature": "Adjustable",
+                        "Indicator": "LED",
+                        "Warranty": "1 year"
+                    },
+                    pt: {
+                        "Potência": "900W",
+                        "Placas": "Intercambiáveis",
+                        "Temperatura": "Ajustável",
+                        "Indicador": "LED",
+                        "Garantia": "1 ano"
+                    }
+                }
+            },
+            {
+                id: 100754,
+                name: {
+                    es: "VITRINA MURAL VRM-1300",
+                    en: "WALL DISPLAY VRM-1300",
+                    pt: "VITRINE PAREDE VRM-1300"
+                },
+                voltage: "220V",
+                supplier: "Vendor7",
+                port: "SHANGHAI",
+                factoringDays: 60,
+                price: 980.75,
+                weight: 48.5,
+                volume: 6.95,
+                sku: "VIT-VRM1300-220V",
+                isNew: false,
+                isFeatured: false,
+                inProgress: true,
+                inCart: false,
+                quantity: 0,
+                description: {
+                    es: "Vitrina mural refrigerada, 1.3 metros, sistema silencioso, puertas de vidrio deslizantes y eficiencia energética.",
+                    en: "Wall refrigerated display, 1.3 meters, silent system, sliding glass doors and energy efficiency.",
+                    pt: "Vitrine parede refrigerada, 1.3 metros, sistema silencioso, portas de vidro deslizantes e eficiência energética."
+                },
+                specs: {
+                    es: {
+                        "Potencia": "280W",
+                        "Temperatura": "2-8°C",
+                        "Ruido": "<40 dB",
+                        "Puertas": "Deslizantes",
+                        "Garantía": "3 años"
+                    },
+                    en: {
+                        "Power": "280W",
+                        "Temperature": "2-8°C",
+                        "Noise": "<40 dB",
+                        "Doors": "Sliding",
+                        "Warranty": "3 years"
+                    },
+                    pt: {
+                        "Potência": "280W",
+                        "Temperatura": "2-8°C",
+                        "Ruído": "<40 dB",
+                        "Portas": "Deslizantes",
+                        "Garantia": "3 anos"
+                    }
+                }
+            },
+            {
+                id: 100898,
+                name: {
+                    es: "MAQUINA DE CABRITAS VMPC-8",
+                    en: "POPCORN MACHINE VMPC-8",
+                    pt: "MÁQUINA DE PIPOCA VMPC-8"
+                },
+                voltage: "220V",
+                supplier: "Vendor8",
+                port: "GUANGZHOU",
+                factoringDays: 45,
+                price: 185.75,
+                weight: 12.5,
+                volume: 1.85,
+                sku: "POP-VMPC8-220V",
+                isNew: false,
+                isFeatured: true,
+                inProgress: false,
+                inCart: false,
+                quantity: 0,
+                description: {
+                    es: "Máquina de cabritas comercial, capacidad 8 oz, carro con ruedas, iluminación y sistema de calentamiento rápido.",
+                    en: "Commercial popcorn machine, 8 oz capacity, cart with wheels, lighting and fast heating system.",
+                    pt: "Máquina de pipoca comercial, capacidade 8 oz, carrinho com rodas, iluminação e sistema de aquecimento rápido."
+                },
+                specs: {
+                    es: {
+                        "Potencia": "1200W",
+                        "Capacidad": "8 oz",
+                        "Producción": "150 porciones/hora",
+                        "Iluminación": "Sí",
+                        "Garantía": "1 año"
+                    },
+                    en: {
+                        "Power": "1200W",
+                        "Capacity": "8 oz",
+                        "Production": "150 servings/hour",
+                        "Lighting": "Yes",
+                        "Warranty": "1 year"
+                    },
+                    pt: {
+                        "Potência": "1200W",
+                        "Capacidade": "8 oz",
+                        "Produção": "150 porções/hora",
+                        "Iluminação": "Sim",
+                        "Garantia": "1 ano"
+                    }
+                }
+            },
+            // Productos adicionales para demostrar agrupación por puerto
+            {
+                id: 100901,
+                name: {
+                    es: "MAQUINA DE ALGODON AZUCAR VAA-50",
+                    en: "COTTON CANDY MACHINE VAA-50",
+                    pt: "MÁQUINA DE ALGODÃO DOCE VAA-50"
+                },
+                voltage: "220V",
+                supplier: "Vendor8",
+                port: "GUANGZHOU",
+                factoringDays: 45,
+                price: 225.80,
+                weight: 15.8,
+                volume: 2.20,
+                sku: "ALG-VAA50-220V",
+                isNew: false,
+                isFeatured: false,
+                inProgress: true,
+                inCart: false,
+                quantity: 0,
+                description: {
+                    es: "Máquina de algodón de azúcar profesional con capacidad de producción de 50 conos por hora.",
+                    en: "Professional cotton candy machine with production capacity of 50 cones per hour.",
+                    pt: "Máquina de algodão doce profissional com capacidade de produção de 50 cones por hora."
+                },
+                specs: {
+                    es: {
+                        "Potencia": "1200W",
+                        "Producción": "50 conos/hora",
+                        "Material": "Acero inoxidable",
+                        "Garantía": "1 año"
+                    },
+                    en: {
+                        "Power": "1200W",
+                        "Production": "50 cones/hour",
+                        "Material": "Stainless steel",
+                        "Warranty": "1 year"
+                    },
+                    pt: {
+                        "Potência": "1200W",
+                        "Produção": "50 cones/hora",
+                        "Material": "Aço inoxidável",
+                        "Garantia": "1 ano"
+                    }
+                }
+            },
+            {
+                id: 100897,
+                name: {
+                    es: "TOSTADOR ELECTRICO DE CINTA VCTP-300",
+                    en: "ELECTRIC CONVEYOR TOASTER VCTP-300",
+                    pt: "TORRADEIRA ELÉTRICA DE ESTEIRA VCTP-300"
+                },
+                voltage: "220V",
+                supplier: "Vendor8",
+                port: "GUANGZHOU",
+                factoringDays: 45,
+                price: 310.50,
+                weight: 18.5,
+                volume: 2.65,
+                sku: "TOR-VCTP300-220V",
+                isNew: true,
+                isFeatured: false,
+                inProgress: false,
+                inCart: false,
+                quantity: 0,
+                description: {
+                    es: "Tostador eléctrico de cinta con capacidad para 300 rebanadas por hora, velocidad ajustable.",
+                    en: "Electric conveyor toaster with capacity for 300 slices per hour, adjustable speed.",
+                    pt: "Torradeira elétrica de esteira com capacidade para 300 fatias por hora, velocidade ajustável."
+                },
+                specs: {
+                    es: {
+                        "Potencia": "2000W",
+                        "Capacidad": "300 rebanadas/hora",
+                        "Velocidad": "Ajustable",
+                        "Material": "Acero inoxidable",
+                        "Garantía": "2 años"
+                    },
+                    en: {
+                        "Power": "2000W",
+                        "Capacity": "300 slices/hour",
+                        "Speed": "Adjustable",
+                        "Material": "Stainless steel",
+                        "Warranty": "2 years"
+                    },
+                    pt: {
+                        "Potência": "2000W",
+                        "Capacidade": "300 fatias/hora",
+                        "Velocidade": "Ajustável",
+                        "Material": "Aço inoxidável",
+                        "Garantia": "2 anos"
+                    }
+                }
+            }
+        ];
+
+        // Variables para paginación
+        const itemsPerPage = 10;
+        let currentPage = 1;
+        let filteredProducts = [...productsData];
+        let cartItems = [];
+
+        // Variables para filtros especiales
+        let activeSpecialFilter = null;
+
+        // Variables para el modal
+        let currentStep = 1;
+        const totalSteps = 3;
+
+        // Sistema de notificaciones
+        function showNotification(type, titleKey, messageKey, duration = 3000) {
+            const t = translations[currentLanguage];
+            const title = t.notifications[titleKey] || titleKey;
+            const message = t.notifications[messageKey] || messageKey;
+
+            const notificationsContainer = document.getElementById('notificationsContainer');
+
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+
+            let icon = '';
+            switch (type) {
+                case 'success':
+                    icon = '<i class="fas fa-check-circle"></i>';
+                    break;
+                case 'warning':
+                    icon = '<i class="fas fa-exclamation-triangle"></i>';
+                    break;
+                case 'error':
+                    icon = '<i class="fas fa-times-circle"></i>';
+                    break;
+                case 'info':
+                default:
+                    icon = '<i class="fas fa-info-circle"></i>';
+                    break;
+            }
+
+            notification.innerHTML = `
+                <div class="notification-icon">${icon}</div>
+                <div class="notification-content">
+                    <div class="notification-title">${title}</div>
+                    <div class="notification-message">${message}</div>
+                </div>
+                <button class="notification-close"><i class="fas fa-times"></i></button>
+            `;
+
+            notificationsContainer.appendChild(notification);
+
+            const timeoutId = setTimeout(() => {
+                removeNotification(notification);
+            }, duration);
+
+            const closeButton = notification.querySelector('.notification-close');
+            closeButton.addEventListener('click', () => {
+                clearTimeout(timeoutId);
+                removeNotification(notification);
+            });
+
+            return notification;
+        }
+
+        function removeNotification(notification) {
+            notification.classList.add('hiding');
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 300);
+        }
+
+        // Función para mostrar notificación de carrito
+        function showCartNotification(action, productName, quantity) {
+            let titleKey = "";
+            let message = "";
+            let type = "info";
+
+            if (action === 'add') {
+                titleKey = "productAdded";
+                message = `${productName}\n${currentLanguage === 'es' ? 'Cantidad:' : currentLanguage === 'en' ? 'Quantity:' : 'Quantidade:'} ${quantity} ${currentLanguage === 'es' ? 'unidades' : currentLanguage === 'en' ? 'units' : 'unidades'}`;
+                type = "success";
+            } else if (action === 'remove') {
+                titleKey = "productRemoved";
+                message = `${productName}`;
+                type = "warning";
+            } else if (action === 'update') {
+                titleKey = "quantityUpdated";
+                message = `${productName}\n${currentLanguage === 'es' ? 'Nueva cantidad:' : currentLanguage === 'en' ? 'New quantity:' : 'Nova quantidade:'} ${quantity} ${currentLanguage === 'es' ? 'unidades' : currentLanguage === 'en' ? 'units' : 'unidades'}`;
+                type = "info";
+            }
+
+            showNotification(type, titleKey, message);
+        }
+
+        // Función para actualizar los productos en el carrito
+        function updateCartStatus() {
+            cartItems = productsData.filter(p => p.inCart && p.quantity >= 50);
+
+            productsData.forEach(product => {
+                if (product.quantity < 50) {
+                    product.inCart = false;
+                }
+            });
+        }
+
+        // Función para actualizar el carrito en el header
+        function updateHeaderCart() {
+            const totalItems = cartItems.reduce((sum, p) => sum + p.quantity, 0);
+            const cartBadge = document.getElementById('cartBadge');
+
+            if (totalItems > 0) {
+                cartBadge.textContent = totalItems;
+                cartBadge.style.display = 'flex';
+            } else {
+                cartBadge.textContent = '0';
+                cartBadge.style.display = 'none';
+            }
+        }
+
+        // Función para actualizar totales en el footer
+        function updateTotals() {
+            const totalProducts = cartItems.length;
+            const totalQuantity = cartItems.reduce((sum, p) => sum + p.quantity, 0);
+            const totalWeight = cartItems.reduce((sum, p) => sum + (p.weight * p.quantity), 0);
+            const totalVolume = cartItems.reduce((sum, p) => sum + (p.volume * p.quantity), 0);
+            const totalPrice = cartItems.reduce((sum, p) => sum + (p.price * p.quantity), 0);
+
+            document.getElementById('totalProducts').textContent = totalProducts;
+            document.getElementById('totalQuantity').textContent = totalQuantity;
+            document.getElementById('totalWeight').textContent = totalWeight.toFixed(1);
+            document.getElementById('totalVolume').textContent = totalVolume.toFixed(2);
+            document.getElementById('totalPrice').textContent = totalPrice.toFixed(2);
+        }
+
+        // Función para renderizar la tabla de productos
+        function renderProductsTable() {
+            const productsTableBody = document.getElementById('productsTableBody');
+            productsTableBody.innerHTML = '';
+
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const productsToShow = filteredProducts.slice(startIndex, endIndex);
+
+            productsToShow.forEach((product) => {
+                const row = document.createElement('tr');
+                if (product.inCart) {
+                    row.classList.add('in-cart');
+                }
+
+                const productName = product.name[currentLanguage] || product.name.es;
+                const cartIndicator = product.inCart ?
+                    `<span class="cart-indicator"><i class="fas fa-check"></i>${currentLanguage === 'es' ? 'En carrito' : currentLanguage === 'en' ? 'In cart' : 'No carrinho'}</span>` :
+                    '';
+
+                row.innerHTML = `
+                    <td>
+                        <div class="product-name" data-id="${product.id}">
+                            ${productName}
+                            <span class="sku">SKU: ${product.sku}</span>
+                        </div>
+                        ${cartIndicator}
+                    </td>
+                    <td>${product.voltage}</td>
+                    <td>${product.supplier}</td>
+                    <td>${product.port}</td>
+                    <td>${product.factoringDays}</td>
+                    <td>
+                        <div class="quantity-control">
+                            <button class="quantity-btn minus-btn" data-id="${product.id}" ${product.quantity === 0 ? 'disabled' : ''}>-</button>
+                            <input type="number" class="quantity-input" value="${product.quantity}" min="0" data-id="${product.id}">
+                            <button class="quantity-btn plus-btn" data-id="${product.id}">+</button>
+                        </div>
+                    </td>
+                    <td>$${product.price.toFixed(2)}</td>
+                    <td>${product.weight}</td>
+                    <td>${product.volume}</td>
+                `;
+                productsTableBody.appendChild(row);
+            });
+
+            updateCartStatus();
+            updateHeaderCart();
+            updateTotals();
+            updatePagination();
+            attachTableEventListeners();
+        }
+
+        // Función para actualizar la paginación
+        function updatePagination() {
+            const totalProducts = filteredProducts.length;
+            const totalPages = Math.ceil(totalProducts / itemsPerPage);
+            const startItem = ((currentPage - 1) * itemsPerPage) + 1;
+            const endItem = Math.min(currentPage * itemsPerPage, totalProducts);
+
+            document.getElementById('paginationInfo').textContent =
+                `${currentLanguage === 'es' ? 'Mostrando' : currentLanguage === 'en' ? 'Showing' : 'Mostrando'} ${startItem}-${endItem} ${currentLanguage === 'es' ? 'de' : currentLanguage === 'en' ? 'of' : 'de'} ${totalProducts} ${currentLanguage === 'es' ? 'productos' : currentLanguage === 'en' ? 'products' : 'produtos'}`;
+
+            const paginationControls = document.getElementById('paginationControls');
+            paginationControls.innerHTML = '';
+
+            const prevButton = document.createElement('button');
+            prevButton.className = 'pagination-btn';
+            prevButton.innerHTML = '<i class="fas fa-chevron-left"></i>';
+            prevButton.disabled = currentPage === 1;
+            prevButton.addEventListener('click', () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderProductsTable();
+                }
+            });
+            paginationControls.appendChild(prevButton);
+
+            for (let i = 1; i <= totalPages; i++) {
+                const pageButton = document.createElement('button');
+                pageButton.className = `pagination-btn ${i === currentPage ? 'active' : ''}`;
+                pageButton.textContent = i;
+                pageButton.addEventListener('click', () => {
+                    currentPage = i;
+                    renderProductsTable();
+                });
+                paginationControls.appendChild(pageButton);
+            }
+
+            const nextButton = document.createElement('button');
+            nextButton.className = 'pagination-btn';
+            nextButton.innerHTML = '<i class="fas fa-chevron-right"></i>';
+            nextButton.disabled = currentPage === totalPages;
+            nextButton.addEventListener('click', () => {
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    renderProductsTable();
+                }
+            });
+            paginationControls.appendChild(nextButton);
+        }
+
+        // Función para aplicar filtros
+        function applyFilters() {
+            const productFilter = document.getElementById('filterProduct').value.toLowerCase();
+            const supplierFilter = document.getElementById('filterSupplier').value;
+            const voltageFilter = document.getElementById('filterVoltage').value;
+            const portFilter = document.getElementById('filterPort').value;
+
+            filteredProducts = productsData.filter(product => {
+                const productName = product.name[currentLanguage] || product.name.es;
+
+                if (productFilter && !productName.toLowerCase().includes(productFilter)) {
+                    return false;
+                }
+
+                if (supplierFilter && product.supplier !== supplierFilter) {
+                    return false;
+                }
+
+                if (voltageFilter && product.voltage !== voltageFilter) {
+                    return false;
+                }
+
+                if (portFilter && product.port !== portFilter) {
+                    return false;
+                }
+
+                // Aplicar filtros especiales
+                if (activeSpecialFilter === 'new' && !product.isNew) {
+                    return false;
+                }
+
+                if (activeSpecialFilter === 'featured' && !product.isFeatured) {
+                    return false;
+                }
+
+                if (activeSpecialFilter === 'inProgress' && !product.inProgress) {
+                    return false;
+                }
+
+                return true;
+            });
+
+            currentPage = 1;
+            renderProductsTable();
+        }
+
+        // Función para aplicar filtro especial
+        function applySpecialFilter(filterType) {
+            const buttons = document.querySelectorAll('.filter-option-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            if (activeSpecialFilter === filterType) {
+                activeSpecialFilter = null;
+            } else {
+                activeSpecialFilter = filterType;
+                document.getElementById(`filter${filterType.charAt(0).toUpperCase() + filterType.slice(1)}`).classList.add('active');
+            }
+
+            applyFilters();
+        }
+
+        // Función para limpiar filtros
+        function clearFilters() {
+            document.getElementById('filterProduct').value = '';
+            document.getElementById('filterSupplier').value = '';
+            document.getElementById('filterVoltage').value = '';
+            document.getElementById('filterPort').value = '';
+
+            // Limpiar filtros especiales
+            const buttons = document.querySelectorAll('.filter-option-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            activeSpecialFilter = null;
+
+            filteredProducts = [...productsData];
+            currentPage = 1;
+            renderProductsTable();
+
+            showNotification('info', 'filtersCleared', 'filtersClearedMessage');
+        }
+
+        // Función para manejar cambios en la cantidad
+        function handleQuantityChange(productId, newQuantity, previousQuantity) {
+            const product = productsData.find(p => p.id === productId);
+
+            if (product) {
+                const oldInCart = product.inCart;
+                const productName = product.name[currentLanguage] || product.name.es;
+
+                if (newQuantity < 50) {
+                    product.quantity = 0;
+                    product.inCart = false;
+
+                    if (oldInCart) {
+                        showCartNotification('remove', productName, previousQuantity);
+                    }
+                } else {
+                    product.quantity = newQuantity;
+                    product.inCart = true;
+
+                    if (!oldInCart) {
+                        showCartNotification('add', productName, newQuantity);
+                    } else if (newQuantity !== previousQuantity) {
+                        showCartNotification('update', productName, newQuantity);
+                    }
+                }
+
+                renderProductsTable();
+            }
+        }
+
+        // Función para mostrar modal de ficha técnica
+        function showProductModal(productId) {
+            const product = productsData.find(p => p.id === productId);
+
+            if (product) {
+                const t = translations[currentLanguage];
+                const productName = product.name[currentLanguage] || product.name.es;
+                const description = product.description[currentLanguage] || product.description.es;
+                const specs = product.specs[currentLanguage] || product.specs.es;
+
+                document.getElementById('productModalTitle').textContent = t.productModalTitle;
+                document.getElementById('productModalName').textContent = productName;
+                document.getElementById('productModalSku').textContent = `SKU: ${product.sku}`;
+                document.getElementById('productModalDescription').textContent = description;
+
+                // Actualizar especificaciones
+                const specsTable = document.getElementById('productModalSpecs');
+                specsTable.innerHTML = '';
+
+                for (const [key, value] of Object.entries(specs)) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><strong>${key}</strong></td>
+                        <td>${value}</td>
+                    `;
+                    specsTable.appendChild(row);
+                }
+
+                // Mostrar modal
+                document.getElementById('productModal').classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        // Función para cerrar modal de ficha técnica
+        function closeProductModal() {
+            document.getElementById('productModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Función para agregar event listeners a la tabla
+        function attachTableEventListeners() {
+            // Botones de incrementar
+            document.querySelectorAll('.plus-btn').forEach(button => {
+                button.addEventListener('click', function () {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    const product = productsData.find(p => p.id === productId);
+
+                    if (product) {
+                        const previousQuantity = product.quantity;
+                        const newQuantity = product.quantity === 0 ? 50 : product.quantity + 1;
+                        handleQuantityChange(productId, newQuantity, previousQuantity);
+                    }
+                });
+            });
+
+            // Botones de decrementar
+            document.querySelectorAll('.minus-btn').forEach(button => {
+                button.addEventListener('click', function () {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    const product = productsData.find(p => p.id === productId);
+
+                    if (product && product.quantity > 0) {
+                        const previousQuantity = product.quantity;
+                        const newQuantity = product.quantity > 50 ? product.quantity - 1 : 0;
+                        handleQuantityChange(productId, newQuantity, previousQuantity);
+                    }
+                });
+            });
+
+            // Inputs de cantidad
+            document.querySelectorAll('.quantity-input').forEach(input => {
+                input.addEventListener('change', function () {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    const product = productsData.find(p => p.id === productId);
+                    const value = parseInt(this.value) || 0;
+
+                    if (product) {
+                        const previousQuantity = product.quantity;
+                        handleQuantityChange(productId, value, previousQuantity);
+                    }
+                });
+
+                input.addEventListener('blur', function () {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    const product = productsData.find(p => p.id === productId);
+
+                    if (product && product.quantity < 50 && product.quantity > 0) {
+                        const previousQuantity = product.quantity;
+                        product.quantity = 0;
+                        product.inCart = false;
+
+                        if (previousQuantity > 0) {
+                            const productName = product.name[currentLanguage] || product.name.es;
+                            showCartNotification('remove', productName, previousQuantity);
+                        }
+
+                        renderProductsTable();
+                    }
+                });
+            });
+
+            // Nombres de productos (para abrir modal)
+            document.querySelectorAll('.product-name').forEach(element => {
+                element.addEventListener('click', function () {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    showProductModal(productId);
+                });
+            });
+        }
+
+        // Funciones para el modal del carrito
+        function openCartModal() {
+            if (cartItems.length === 0) {
+                showNotification('warning', 'cartEmpty', 'cartEmptyMessage');
+                return;
+            }
+
+            // Resetear al paso 1 siempre que se abre
+            currentStep = 1;
+            updateCartModal();
+            updateModalStep(); // Asegurar que el modal muestre el paso 1
+            document.getElementById('cartModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCartModal() {
+            document.getElementById('cartModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+            // NO llamar a resetModalSteps() aquí - esto causa el error
+        }
+
+        function resetModalSteps() {
+            currentStep = 1;
+            // Solo actualizar si el modal está abierto y los elementos existen
+            if (document.getElementById('cartModal').classList.contains('active')) {
+                updateModalStep();
+            }
+        }
+        function updateModalStep() {
+            const t = translations[currentLanguage];
+
+            // Ocultar todas las secciones
+            document.getElementById('cartSummarySection').style.display = 'none';
+            document.getElementById('billingSection').style.display = 'none';
+            document.getElementById('confirmationSection').style.display = 'none';
+
+            // Mostrar la sección actual
+            if (currentStep === 1) {
+                document.getElementById('cartSummarySection').style.display = 'block';
+                document.getElementById('modalTitle').textContent = t.modalTitleCart;
+                // Buscar el título dentro de la sección
+                const cartTitle = document.querySelector('#cartSummarySection h3');
+                if (cartTitle) cartTitle.textContent = t.cartSectionTitle;
+                document.getElementById('prevStepBtn').style.display = 'none';
+                document.getElementById('nextStepBtn').textContent = t.nextStep1;
+            } else if (currentStep === 2) {
+                document.getElementById('billingSection').style.display = 'block';
+                document.getElementById('modalTitle').textContent = t.modalTitleBilling;
+                // Buscar el título dentro de la sección
+                const billingTitle = document.querySelector('#billingSection h3');
+                if (billingTitle) billingTitle.textContent = t.billingSectionTitle;
+                document.getElementById('prevStepBtn').style.display = 'inline-block';
+                document.getElementById('prevStepBtn').textContent = t.prevStep;
+                document.getElementById('nextStepBtn').textContent = t.nextStep2;
+            } else if (currentStep === 3) {
+                document.getElementById('confirmationSection').style.display = 'block';
+                document.getElementById('modalTitle').textContent = t.modalTitleConfirmation;
+                // Buscar el título dentro de la sección
+                const confirmationTitle = document.querySelector('#confirmationSection h3');
+                if (confirmationTitle) confirmationTitle.textContent = t.confirmationSectionTitle;
+                document.getElementById('prevStepBtn').style.display = 'inline-block';
+                document.getElementById('prevStepBtn').textContent = t.prevStep;
+                document.getElementById('nextStepBtn').textContent = t.nextStep3;
+                generateOrderPreview();
+            }
+
+            // Actualizar indicador de pasos
+            document.querySelectorAll('.step-dot').forEach((dot, index) => {
+                if (index < currentStep) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+
+            // Actualizar texto del paso
+            const stepTextElement = document.getElementById('stepText');
+            if (stepTextElement && t.stepTexts[currentStep - 1]) {
+                stepTextElement.textContent = t.stepTexts[currentStep - 1];
+            }
+        }
+        function nextStep() {
+            if (currentStep === 1) {
+                // Validar que haya productos en el carrito
+                if (cartItems.length === 0) {
+                    showNotification('error', 'cartEmpty', 'cartEmptyMessage');
+                    return;
+                }
+                currentStep = 2;
+                updateModalStep();
+            } else if (currentStep === 2) {
+                // Validar formulario de facturación
+                const billingForm = document.getElementById('billingForm');
+                if (!billingForm.checkValidity()) {
+                    billingForm.reportValidity();
+                    return;
+                }
+                currentStep = 3;
+                updateModalStep();
+            } else if (currentStep === 3) {
+                // Completar la compra - NO cerrar inmediatamente el modal
+                showNotification('success', 'purchaseCompleted', 'purchaseCompletedMessage');
+
+                // OPCIONAL: Si quieres que se cierre después de completar, hazlo con un timeout
+                setTimeout(() => {
+                    closeCartModal();
+                }, 1000);
+            }
+        }
+        function prevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateModalStep();
+            }
+        }
+        // Función para agrupar productos por puerto
+        function groupProductsByPort(products) {
+            const grouped = {};
+
+            products.forEach(product => {
+                if (!grouped[product.port]) {
+                    grouped[product.port] = [];
+                }
+                grouped[product.port].push(product);
+            });
+
+            return grouped;
+        }
+
+        // Función para calcular totales por puerto
+        function calculatePortTotals(products) {
+            const totals = {
+                quantity: 0,
+                subtotal: 0,
+                weight: 0,
+                volume: 0
+            };
+
+            products.forEach(product => {
+                totals.quantity += product.quantity;
+                totals.subtotal += product.price * product.quantity;
+                totals.weight += product.weight * product.quantity;
+                totals.volume += product.volume * product.quantity;
+            });
+
+            return totals;
+        }
+
+        function updateCartModal() {
+            const t = translations[currentLanguage];
+            const cartSummaryContent = document.getElementById('cartSummaryContent');
+            cartSummaryContent.innerHTML = '';
+
+            // Agrupar productos por puerto
+            const groupedByPort = groupProductsByPort(cartItems);
+            let globalSubtotal = 0;
+            let globalShipping = 0;
+
+            // Obtener lista de puertos únicos
+            const ports = Object.keys(groupedByPort);
+
+            // Para cada puerto, crear un grupo
+            ports.forEach((port, index) => {
+                const products = groupedByPort[port];
+                const portTotals = calculatePortTotals(products);
+                globalSubtotal += portTotals.subtotal;
+
+                // Calcular envío para este puerto (ejemplo: $50 por puerto + $0.10 por kg)
+                const portShipping = 50 + (portTotals.weight * 0.10);
+                globalShipping += portShipping;
+
+                const portGroup = document.createElement('div');
+                portGroup.className = 'port-group';
+
+                // Crear encabezado del grupo
+                const portGroupHeader = document.createElement('div');
+                portGroupHeader.className = 'port-group-header';
+
+                const portGroupTitle = document.createElement('div');
+                portGroupTitle.className = 'port-group-title';
+                portGroupTitle.textContent = `${currentLanguage === 'es' ? 'Puerto' : currentLanguage === 'en' ? 'Port' : 'Porto'}: ${port}`;
+
+                const portGroupTotals = document.createElement('div');
+                portGroupTotals.className = 'port-group-totals';
+                portGroupTotals.innerHTML = `
+                    ${portTotals.quantity} ${currentLanguage === 'es' ? 'unidades' : currentLanguage === 'en' ? 'units' : 'unidades'} | 
+                    $${portTotals.subtotal.toFixed(2)} | 
+                    ${currentLanguage === 'es' ? 'Envío' : currentLanguage === 'en' ? 'Shipping' : 'Envio'}: $${portShipping.toFixed(2)}
+                `;
+
+                portGroupHeader.appendChild(portGroupTitle);
+                portGroupHeader.appendChild(portGroupTotals);
+                portGroup.appendChild(portGroupHeader);
+
+                // Crear contenido del grupo (tabla de productos)
+                const portGroupContent = document.createElement('div');
+                portGroupContent.className = 'port-group-content';
+
+                const table = document.createElement('table');
+                table.className = 'cart-summary-table';
+
+                // Crear encabezados de tabla
+                const thead = document.createElement('thead');
+                const headerRow = document.createElement('tr');
+
+                t.cartTableHeaders.forEach(headerText => {
+                    const th = document.createElement('th');
+                    th.textContent = headerText;
+                    headerRow.appendChild(th);
+                });
+
+                thead.appendChild(headerRow);
+                table.appendChild(thead);
+
+                // Crear cuerpo de tabla
+                const tbody = document.createElement('tbody');
+
+                products.forEach(product => {
+                    const row = document.createElement('tr');
+                    const productTotal = product.price * product.quantity;
+                    const productName = product.name[currentLanguage] || product.name.es;
+
+                    row.innerHTML = `
+                        <td>${productName}<br><small>SKU: ${product.sku}</small></td>
+                        <td>${product.voltage}</td>
+                        <td>${product.supplier}</td>
+                        <td>
+                            <div class="quantity-control">
+                                <button class="quantity-btn minus-btn" data-modal-id="${product.id}">-</button>
+                                <input type="number" class="quantity-input" value="${product.quantity}" min="50" data-modal-id="${product.id}">
+                                <button class="quantity-btn plus-btn" data-modal-id="${product.id}">+</button>
+                            </div>
+                        </td>
+                        <td>$${product.price.toFixed(2)}</td>
+                        <td>$${productTotal.toFixed(2)}</td>
+                        <td><button class="remove-btn" data-modal-id="${product.id}">${currentLanguage === 'es' ? 'Eliminar' : currentLanguage === 'en' ? 'Remove' : 'Remover'}</button></td>
+                    `;
+                    tbody.appendChild(row);
+                });
+
+                table.appendChild(tbody);
+                portGroupContent.appendChild(table);
+                portGroup.appendChild(portGroupContent);
+                cartSummaryContent.appendChild(portGroup);
+
+                // Agregar separador entre grupos (excepto el último)
+                if (index < ports.length - 1) {
+                    const separator = document.createElement('div');
+                    separator.style.height = '15px';
+                    cartSummaryContent.appendChild(separator);
+                }
+            });
+
+            // Calcular totales globales
+            const tax = globalSubtotal * 0.19; // 19% IVA
+            const total = globalSubtotal + tax + globalShipping;
+
+            // Actualizar totales en el modal
+            document.querySelectorAll('.cart-total .total-label').forEach((label, index) => {
+                const labels = [t.cartTotals.subtotal, t.cartTotals.tax, t.cartTotals.shipping, t.cartTotals.total];
+                if (index < labels.length) {
+                    label.textContent = labels[index];
+                }
+            });
+
+            document.getElementById('cartSubtotal').textContent = `$${globalSubtotal.toFixed(2)}`;
+            document.getElementById('cartTax').textContent = `$${tax.toFixed(2)}`;
+            document.getElementById('cartShipping').textContent = `$${globalShipping.toFixed(2)}`;
+            document.getElementById('cartTotal').textContent = `$${total.toFixed(2)}`;
+
+            // Actualizar etiquetas del formulario de facturación
+            const billingLabels = t.billingLabels;
+            document.querySelectorAll('#billingForm label').forEach((label, index) => {
+                const labelTexts = [
+                    billingLabels.name,
+                    billingLabels.email,
+                    billingLabels.phone,
+                    billingLabels.company,
+                    billingLabels.country,
+                    billingLabels.city,
+                    billingLabels.address,
+                    billingLabels.notes
+                ];
+                if (index < labelTexts.length) {
+                    label.textContent = labelTexts[index];
+                }
+            });
+
+            // Agregar event listeners para los controles del modal
+            attachModalEventListeners();
+        }
+
+        function generateOrderPreview() {
+            const t = translations[currentLanguage];
+            const orderPreview = document.getElementById('orderPreview');
+
+            // Obtener datos del formulario
+            const billingName = document.getElementById('billingName').value;
+            const billingEmail = document.getElementById('billingEmail').value;
+            const billingPhone = document.getElementById('billingPhone').value;
+            const billingCompany = document.getElementById('billingCompany').value;
+            const billingCountry = document.getElementById('billingCountry').options[document.getElementById('billingCountry').selectedIndex].text;
+            const billingCity = document.getElementById('billingCity').value;
+            const billingAddress = document.getElementById('billingAddress').value;
+            const billingNotes = document.getElementById('billingNotes').value;
+
+            // Agrupar productos por puerto
+            const groupedByPort = groupProductsByPort(cartItems);
+            const ports = Object.keys(groupedByPort);
+
+            // Calcular totales globales
+            let globalSubtotal = 0;
+            let globalShipping = 0;
+
+            ports.forEach(port => {
+                const products = groupedByPort[port];
+                const portTotals = calculatePortTotals(products);
+                globalSubtotal += portTotals.subtotal;
+                globalShipping += 50 + (portTotals.weight * 0.10); // Mismo cálculo de envío
+            });
+
+            const tax = globalSubtotal * 0.19;
+            const total = globalSubtotal + tax + globalShipping;
+
+            // Generar número de orden y fecha
+            const orderNumber = 'ORD-' + new Date().getTime().toString().slice(-8);
+            const orderDate = new Date().toLocaleDateString('es-CL', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+
+            // Construir vista previa de la orden
+            let orderContent = `
+                <div class="order-header">
+                    <div class="order-title">${currentLanguage === 'es' ? 'ORDEN DE COMPRA' : currentLanguage === 'en' ? 'PURCHASE ORDER' : 'ORDEM DE COMPRA'}</div>
+                    <div class="order-subtitle">${currentLanguage === 'es' ? 'Catálogo Productos - IMEGA VENTUS' : currentLanguage === 'en' ? 'Product Catalog - IMEGA VENTUS' : 'Catálogo de Produtos - IMEGA VENTUS'}</div>
+                    <div style="margin-top: 10px; font-size: 14px;">
+                        <strong>${currentLanguage === 'es' ? 'Fecha:' : currentLanguage === 'en' ? 'Date:' : 'Data:'}</strong> ${orderDate}
+                    </div>
+                </div>
+                
+                <div class="order-section">
+                    <div class="order-section-title">${currentLanguage === 'es' ? 'Datos del Cliente' : currentLanguage === 'en' ? 'Customer Information' : 'Dados do Cliente'}</div>
+                    <div><strong>${currentLanguage === 'es' ? 'Nombre:' : currentLanguage === 'en' ? 'Name:' : 'Nome:'}</strong> ${billingName}</div>
+                    <div><strong>Email:</strong> ${billingEmail}</div>
+                    <div><strong>${currentLanguage === 'es' ? 'Teléfono:' : currentLanguage === 'en' ? 'Phone:' : 'Telefone:'}</strong> ${billingPhone}</div>
+                    <div><strong>${currentLanguage === 'es' ? 'Empresa:' : currentLanguage === 'en' ? 'Company:' : 'Empresa:'}</strong> ${billingCompany || (currentLanguage === 'es' ? 'No especificada' : currentLanguage === 'en' ? 'Not specified' : 'Não especificada')}</div>
+                    <div><strong>${currentLanguage === 'es' ? 'Dirección:' : currentLanguage === 'en' ? 'Address:' : 'Endereço:'}</strong> ${billingAddress}</div>
+                    <div><strong>${currentLanguage === 'es' ? 'Ciudad:' : currentLanguage === 'en' ? 'City:' : 'Cidade:'}</strong> ${billingCity}</div>
+                    <div><strong>${currentLanguage === 'es' ? 'País:' : currentLanguage === 'en' ? 'Country:' : 'País:'}</strong> ${billingCountry}</div>
+                    ${billingNotes ? `<div><strong>${currentLanguage === 'es' ? 'Notas:' : currentLanguage === 'en' ? 'Notes:' : 'Notas:'}</strong> ${billingNotes}</div>` : ''}
+                </div>
+            `;
+
+            // Para cada puerto, crear una sección
+            ports.forEach((port, portIndex) => {
+                const products = groupedByPort[port];
+                const portTotals = calculatePortTotals(products);
+                const portShipping = 50 + (portTotals.weight * 0.10);
+                const portSubtotal = portTotals.subtotal;
+                const portTax = portSubtotal * 0.19;
+                const portTotal = portSubtotal + portTax + portShipping;
+
+                orderContent += `
+                    <div class="order-section">
+                        <div class="order-section-title">
+                            ${currentLanguage === 'es' ? 'Envío' : currentLanguage === 'en' ? 'Shipping' : 'Envio'} ${portIndex + 1}: ${port}
+                        </div>
+                        
+                        <div style="margin-bottom: 10px; font-size: 13px; color: #5d6d7e;">
+                            <strong>${currentLanguage === 'es' ? 'Productos enviados desde:' : currentLanguage === 'en' ? 'Products shipped from:' : 'Produtos enviados de:'}</strong> ${port}
+                        </div>
+                        
+                        <table class="order-table">
+                            <thead>
+                                <tr>
+                                    <th>${currentLanguage === 'es' ? 'Producto' : currentLanguage === 'en' ? 'Product' : 'Produto'}</th>
+                                    <th>${currentLanguage === 'es' ? 'Cantidad' : currentLanguage === 'en' ? 'Quantity' : 'Quantidade'}</th>
+                                    <th>${currentLanguage === 'es' ? 'Voltaje' : currentLanguage === 'en' ? 'Voltage' : 'Voltagem'}</th>
+                                    <th>${currentLanguage === 'es' ? 'Proveedor' : currentLanguage === 'en' ? 'Supplier' : 'Fornecedor'}</th>
+                                    <th>${currentLanguage === 'es' ? 'Precio Unit.' : currentLanguage === 'en' ? 'Unit Price' : 'Preço Unit.'}</th>
+                                    <th>${currentLanguage === 'es' ? 'Total' : currentLanguage === 'en' ? 'Total' : 'Total'}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+
+                products.forEach(product => {
+                    const productTotal = product.price * product.quantity;
+                    const productName = product.name[currentLanguage] || product.name.es;
+                    orderContent += `
+                        <tr>
+                            <td>${productName}<br><small>SKU: ${product.sku}</small></td>
+                            <td>${product.quantity}</td>
+                            <td>${product.voltage}</td>
+                            <td>${product.supplier}</td>
+                            <td>$${product.price.toFixed(2)}</td>
+                            <td>$${productTotal.toFixed(2)}</td>
+                        </tr>
+                    `;
+                });
+
+                orderContent += `
+                            </tbody>
+                        </table>
+                        
+                        <div class="order-total">
+                            <div style="margin-bottom: 5px;">${currentLanguage === 'es' ? 'Subtotal:' : currentLanguage === 'en' ? 'Subtotal:' : 'Subtotal:'} $${portSubtotal.toFixed(2)}</div>
+                            <div style="margin-bottom: 5px;">${currentLanguage === 'es' ? 'IVA (19%):' : currentLanguage === 'en' ? 'VAT (19%):' : 'IVA (19%):'} $${portTax.toFixed(2)}</div>
+                            <div style="margin-bottom: 10px;">${currentLanguage === 'es' ? 'Envío:' : currentLanguage === 'en' ? 'Shipping:' : 'Envio:'} $${portShipping.toFixed(2)}</div>
+                            <div style="font-size: 16px;">${currentLanguage === 'es' ? 'Total Parcial:' : currentLanguage === 'en' ? 'Partial Total:' : 'Total Parcial:'} $${portTotal.toFixed(2)}</div>
+                        </div>
+                    </div>
+                `;
+
+                // Agregar separador entre puertos (excepto el último)
+                if (portIndex < ports.length - 1) {
+                    orderContent += `<hr style="margin: 20px 0; border: none; border-top: 2px dashed #ddd;">`;
+                }
+            });
+
+            orderContent += `
+                <div class="order-section" style="background-color: #f0f7ff; padding: 15px; border-radius: 6px; margin-top: 20px;">
+                    <div class="order-section-title">${currentLanguage === 'es' ? 'Resumen General' : currentLanguage === 'en' ? 'General Summary' : 'Resumo Geral'}</div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px;">
+                        <div>
+                            <strong>${currentLanguage === 'es' ? 'Total Puertos:' : currentLanguage === 'en' ? 'Total Ports:' : 'Total Portos:'}</strong> ${ports.length}
+                        </div>
+                        <div>
+                            <strong>${currentLanguage === 'es' ? 'Total Productos:' : currentLanguage === 'en' ? 'Total Products:' : 'Total Produtos:'}</strong> ${cartItems.length}
+                        </div>
+                        <div>
+                            <strong>${currentLanguage === 'es' ? 'Total Cantidad:' : currentLanguage === 'en' ? 'Total Quantity:' : 'Total Quantidade:'}</strong> ${cartItems.reduce((sum, p) => sum + p.quantity, 0)}
+                        </div>
+                    </div>
+                    
+                    <div class="order-total" style="background-color: white; padding: 15px; border-radius: 4px;">
+                        <div style="margin-bottom: 5px;">${currentLanguage === 'es' ? 'Subtotal General:' : currentLanguage === 'en' ? 'General Subtotal:' : 'Subtotal Geral:'} $${globalSubtotal.toFixed(2)}</div>
+                        <div style="margin-bottom: 5px;">${currentLanguage === 'es' ? 'IVA Total (19%):' : currentLanguage === 'en' ? 'Total VAT (19%):' : 'IVA Total (19%):'} $${tax.toFixed(2)}</div>
+                        <div style="margin-bottom: 10px;">${currentLanguage === 'es' ? 'Envío Total:' : currentLanguage === 'en' ? 'Total Shipping:' : 'Envio Total:'} $${globalShipping.toFixed(2)}</div>
+                        <div style="font-size: 18px; color: #2c3e50;">${currentLanguage === 'es' ? 'TOTAL GENERAL:' : currentLanguage === 'en' ? 'GENERAL TOTAL:' : 'TOTAL GERAL:'} $${total.toFixed(2)}</div>
+                    </div>
+                </div>
+                
+                <div class="order-footer">
+                    <p>${currentLanguage === 'es' ? 'Esta orden será procesada por un ejecutivo de ventas quien lo contactará para confirmar la disponibilidad y coordinar el envío.' : currentLanguage === 'en' ? 'This order will be processed by a sales executive who will contact you to confirm availability and coordinate shipping.' : 'Esta ordem será processada por um executivo de vendas que entrará em contato para confirmar a disponibilidade e coordenar o envio.'}</p>
+                    <p>${currentLanguage === 'es' ? 'Número de Orden:' : currentLanguage === 'en' ? 'Order Number:' : 'Número da Ordem:'} ${orderNumber}</p>
+                    <p style="margin-top: 10px; color: #3498db; font-weight: bold;">
+                        ${currentLanguage === 'es' ? 'NOTA: Los productos serán enviados en ' + ports.length + ' embarque(s) separado(s) desde diferentes puertos.' : currentLanguage === 'en' ? 'NOTE: Products will be shipped in ' + ports.length + ' separate shipment(s) from different ports.' : 'NOTA: Os produtos serão enviados em ' + ports.length + ' embarque(s) separado(s) de portos diferentes.'}
+                    </p>
+                </div>
+            `;
+
+            orderPreview.innerHTML = orderContent;
+
+            // Configurar botón de descarga del PDF
+            const downloadBtn = document.getElementById('downloadPdfBtn');
+            downloadBtn.innerHTML = `<i class="fas fa-download"></i> ${t.downloadPdf}`;
+            downloadBtn.onclick = generateAndDownloadPDF;
+        }
+
+        function attachModalEventListeners() {
+            // Botones de incrementar en el modal
+            document.querySelectorAll('#cartSummaryContent .plus-btn').forEach(button => {
+                button.addEventListener('click', function () {
+                    const productId = parseInt(this.getAttribute('data-modal-id'));
+                    const product = productsData.find(p => p.id === productId);
+
+                    if (product) {
+                        const previousQuantity = product.quantity;
+                        product.quantity++;
+                        const productName = product.name[currentLanguage] || product.name.es;
+                        showCartNotification('update', productName, product.quantity);
+                        updateCartModal();
+                        renderProductsTable();
+                    }
+                });
+            });
+
+            // Botones de decrementar en el modal
+            document.querySelectorAll('#cartSummaryContent .minus-btn').forEach(button => {
+                button.addEventListener('click', function () {
+                    const productId = parseInt(this.getAttribute('data-modal-id'));
+                    const product = productsData.find(p => p.id === productId);
+
+                    if (product && product.quantity > 50) {
+                        const previousQuantity = product.quantity;
+                        product.quantity--;
+                        const productName = product.name[currentLanguage] || product.name.es;
+                        showCartNotification('update', productName, product.quantity);
+                        updateCartModal();
+                        renderProductsTable();
+                    } else if (product && product.quantity === 50) {
+                        // Si es exactamente 50, eliminar del carrito
+                        const previousQuantity = product.quantity;
+                        product.quantity = 0;
+                        product.inCart = false;
+                        const productName = product.name[currentLanguage] || product.name.es;
+                        showCartNotification('remove', productName, previousQuantity);
+                        updateCartModal();
+                        renderProductsTable();
+
+                        // Si no quedan productos en el carrito, cerrar modal
+                        if (cartItems.length === 0) {
+                            closeCartModal();
+                        }
+                    }
+                });
+            });
+
+            // Inputs de cantidad en el modal
+            document.querySelectorAll('#cartSummaryContent .quantity-input').forEach(input => {
+                input.addEventListener('change', function () {
+                    const productId = parseInt(this.getAttribute('data-modal-id'));
+                    const product = productsData.find(p => p.id === productId);
+                    const value = parseInt(this.value) || 0;
+
+                    if (product) {
+                        if (value >= 50) {
+                            const previousQuantity = product.quantity;
+                            product.quantity = value;
+                            const productName = product.name[currentLanguage] || product.name.es;
+                            showCartNotification('update', productName, product.quantity);
+                            updateCartModal();
+                            renderProductsTable();
+                        } else {
+                            // Si es menor a 50, eliminar del carrito
+                            const previousQuantity = product.quantity;
+                            product.quantity = 0;
+                            product.inCart = false;
+                            const productName = product.name[currentLanguage] || product.name.es;
+                            showCartNotification('remove', productName, previousQuantity);
+                            updateCartModal();
+                            renderProductsTable();
+
+                            // Si no quedan productos en el carrito, cerrar modal
+                            if (cartItems.length === 0) {
+                                closeCartModal();
+                            } else {
+                                this.value = product.quantity;
+                            }
+                        }
+                    }
+                });
+            });
+
+            // Botones de eliminar en el modal
+            document.querySelectorAll('#cartSummaryContent .remove-btn').forEach(button => {
+                button.addEventListener('click', function () {
+                    const productId = parseInt(this.getAttribute('data-modal-id'));
+                    const product = productsData.find(p => p.id === productId);
+
+                    if (product) {
+                        const previousQuantity = product.quantity;
+                        product.quantity = 0;
+                        product.inCart = false;
+                        const productName = product.name[currentLanguage] || product.name.es;
+                        showCartNotification('remove', productName, previousQuantity);
+                        updateCartModal();
+                        renderProductsTable();
+
+                        // Si no quedan productos en el carrito, cerrar modal
+                        if (cartItems.length === 0) {
+                            closeCartModal();
+                        }
+                    }
+                });
+            });
+        }
+
+        // Inicializar la página
+        document.addEventListener('DOMContentLoaded', function () {
+            // Renderizar la tabla inicial
+            renderProductsTable();
+
+            // Event listeners para filtros
+            document.getElementById('applyFilters').addEventListener('click', applyFilters);
+            document.getElementById('resetFilters').addEventListener('click', clearFilters);
+            document.getElementById('filterNew').addEventListener('click', () => applySpecialFilter('new'));
+            document.getElementById('filterFeatured').addEventListener('click', () => applySpecialFilter('featured'));
+            document.getElementById('filterInProgress').addEventListener('click', () => applySpecialFilter('inProgress'));
+
+            // Event listener para carrito
+            document.getElementById('cartIcon').addEventListener('click', openCartModal);
+
+            // Event listeners para el modal del carrito
+            document.getElementById('modalClose').addEventListener('click', closeCartModal);
+            document.getElementById('prevStepBtn').addEventListener('click', prevStep);
+            document.getElementById('nextStepBtn').addEventListener('click', nextStep);
+
+            // Event listeners para el modal de producto
+            document.getElementById('productModalClose').addEventListener('click', closeProductModal);
+
+            // Cerrar modales al hacer clic fuera
+            document.getElementById('cartModal').addEventListener('click', function (e) {
+                if (e.target === this) {
+                    closeCartModal();
+                }
+            });
+
+            document.getElementById('productModal').addEventListener('click', function (e) {
+                if (e.target === this) {
+                    closeProductModal();
+                }
+            });
+
+            // Búsqueda en tiempo real
+            document.getElementById('filterProduct').addEventListener('input', function () {
+                clearTimeout(this.searchTimeout);
+                this.searchTimeout = setTimeout(applyFilters, 300);
+            });
+
+            // Aplicar filtros al cambiar selects
+            document.getElementById('filterSupplier').addEventListener('change', applyFilters);
+            document.getElementById('filterVoltage').addEventListener('change', applyFilters);
+            document.getElementById('filterPort').addEventListener('change', applyFilters);
+
+            // Event listeners para cambio de idioma
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    changeLanguage(this.dataset.lang);
+                });
+            });
+
+            // Cerrar modales con Escape
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    closeCartModal();
+                    closeProductModal();
+                }
+            });
+        });
+
+        function generateAndDownloadPDF() {
+            try {
+                console.log('Iniciando generación de PDF...');
+
+                // Verificar que jsPDF esté disponible
+                if (typeof window.jspdf === 'undefined') {
+                    console.error('jsPDF no está disponible');
+                    showNotification('error', 'Error', 'La librería para generar PDF no está disponible. Por favor, recarga la página.');
+                    return;
+                }
+
+                const { jsPDF } = window.jspdf;
+                console.log('jsPDF encontrado, creando documento...');
+
+                // Crear una instancia del PDF
+                const doc = new jsPDF();
+                console.log('Documento PDF creado');
+
+                // Obtener datos del formulario - AGREGAR ESTO
+                const billingName = document.getElementById('billingName').value;
+                const billingEmail = document.getElementById('billingEmail').value;
+                const billingPhone = document.getElementById('billingPhone').value;
+                const billingCompany = document.getElementById('billingCompany').value;
+                const billingCountry = document.getElementById('billingCountry').options[document.getElementById('billingCountry').selectedIndex].text;
+                const billingCity = document.getElementById('billingCity').value;
+                const billingAddress = document.getElementById('billingAddress').value;
+                const billingNotes = document.getElementById('billingNotes').value;
+
+                console.log('Datos del cliente:', billingName);
+
+                // Agrupar productos por puerto - AGREGAR ESTO
+                const groupedByPort = groupProductsByPort(cartItems);
+                const ports = Object.keys(groupedByPort);
+
+                // Calcular totales globales
+                let globalSubtotal = 0;
+                let globalShipping = 0;
+
+                ports.forEach(port => {
+                    const products = groupedByPort[port];
+                    const portTotals = calculatePortTotals(products);
+                    globalSubtotal += portTotals.subtotal;
+                    globalShipping += 50 + (portTotals.weight * 0.10);
+                });
+
+                const tax = globalSubtotal * 0.19;
+                const total = globalSubtotal + tax + globalShipping;
+
+                // Generar número de orden y fecha
+                const orderNumber = 'ORD-' + new Date().getTime().toString().slice(-8);
+                const orderDate = new Date().toLocaleDateString('es-CL', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric'
+                });
+
+                console.log('Número de orden:', orderNumber);
+                console.log('Puertos:', ports.length);
+
+                // Configuración inicial
+                doc.setFont("helvetica", "normal");
+
+                // =========== ENCABEZADO ===========
+                // Logo o título
+                doc.setFontSize(24);
+                doc.setTextColor(44, 62, 80); // Color #2c3e50
+                doc.setFont("helvetica", "bold");
+                doc.text("IMEGA VENTUS", 105, 20, null, null, "center");
+
+                // Línea decorativa
+                doc.setDrawColor(52, 152, 219); // Color #3498db
+                doc.setLineWidth(1);
+                doc.line(50, 25, 160, 25);
+
+                // Título del documento
+                doc.setFontSize(18);
+                doc.setTextColor(0, 0, 0);
+                const title = currentLanguage === 'es' ? 'ORDEN DE COMPRA' :
+                    currentLanguage === 'en' ? 'PURCHASE ORDER' :
+                        'ORDEM DE COMPRA';
+                doc.text(title, 105, 35, null, null, "center");
+
+                // Información de orden
+                doc.setFontSize(11);
+                doc.setFont("helvetica", "normal");
+                doc.setTextColor(100, 100, 100);
+                doc.text(`Número: ${orderNumber}`, 20, 45);
+                doc.text(`Fecha: ${orderDate}`, 160, 45, null, null, "right");
+
+                // Línea separadora
+                doc.setDrawColor(200, 200, 200);
+                doc.setLineWidth(0.5);
+                doc.line(20, 50, 190, 50);
+
+                let yPosition = 60;
+
+                // =========== DATOS DEL CLIENTE ===========
+                doc.setFontSize(14);
+                doc.setFont("helvetica", "bold");
+                doc.setTextColor(0, 0, 0);
+                const customerTitle = currentLanguage === 'es' ? 'DATOS DEL CLIENTE' :
+                    currentLanguage === 'en' ? 'CUSTOMER INFORMATION' :
+                        'DADOS DO CLIENTE';
+                doc.text(customerTitle, 20, yPosition);
+                yPosition += 10;
+
+                doc.setFontSize(11);
+                doc.setFont("helvetica", "normal");
+
+                // Crear una tabla de datos del cliente
+                const customerData = [
+                    [`${currentLanguage === 'es' ? 'Nombre:' : currentLanguage === 'en' ? 'Name:' : 'Nome:'}`, billingName],
+                    [`Email:`, billingEmail],
+                    [`${currentLanguage === 'es' ? 'Teléfono:' : currentLanguage === 'en' ? 'Phone:' : 'Telefone:'}`, billingPhone],
+                    [`${currentLanguage === 'es' ? 'Empresa:' : currentLanguage === 'en' ? 'Company:' : 'Empresa:'}`, billingCompany || (currentLanguage === 'es' ? 'No especificada' : currentLanguage === 'en' ? 'Not specified' : 'Não especificada')],
+                    [`${currentLanguage === 'es' ? 'Dirección:' : currentLanguage === 'en' ? 'Address:' : 'Endereço:'}`, billingAddress],
+                    [`${currentLanguage === 'es' ? 'Ciudad:' : currentLanguage === 'en' ? 'City:' : 'Cidade:'}`, billingCity],
+                    [`${currentLanguage === 'es' ? 'País:' : currentLanguage === 'en' ? 'Country:' : 'País:'}`, billingCountry]
+                ];
+
+                customerData.forEach(([label, value]) => {
+                    doc.setFont("helvetica", "bold");
+                    doc.text(label, 20, yPosition);
+                    doc.setFont("helvetica", "normal");
+                    const textLines = doc.splitTextToSize(value, 120);
+                    if (textLines.length > 1) {
+                        doc.text(textLines[0], 60, yPosition);
+                        yPosition += 6;
+                        for (let i = 1; i < textLines.length; i++) {
+                            doc.text(textLines[i], 60, yPosition);
+                            yPosition += 6;
+                        }
+                    } else {
+                        doc.text(value, 60, yPosition);
+                        yPosition += 6;
+                    }
+                });
+
+                if (billingNotes) {
+                    yPosition += 3;
+                    doc.setFont("helvetica", "bold");
+                    doc.text(`${currentLanguage === 'es' ? 'Notas:' : currentLanguage === 'en' ? 'Notes:' : 'Notas:'}`, 20, yPosition);
+                    doc.setFont("helvetica", "normal");
+                    const notesLines = doc.splitTextToSize(billingNotes, 150);
+                    if (notesLines.length > 1) {
+                        doc.text(notesLines[0], 60, yPosition);
+                        yPosition += 6;
+                        for (let i = 1; i < notesLines.length; i++) {
+                            doc.text(notesLines[i], 60, yPosition);
+                            yPosition += 6;
+                        }
+                    } else {
+                        doc.text(billingNotes, 60, yPosition);
+                        yPosition += 6;
+                    }
+                }
+
+                yPosition += 10;
+
+                // =========== RESUMEN GENERAL ===========
+                doc.setFontSize(14);
+                doc.setFont("helvetica", "bold");
+                const summaryTitle = currentLanguage === 'es' ? 'RESUMEN DE LA ORDEN' :
+                    currentLanguage === 'en' ? 'ORDER SUMMARY' :
+                        'RESUMO DA ORDEM';
+                doc.text(summaryTitle, 20, yPosition);
+                yPosition += 10;
+
+                doc.setFontSize(11);
+                doc.setFont("helvetica", "normal");
+
+                const summaryData = [
+                    [`${currentLanguage === 'es' ? 'Total Puertos:' : currentLanguage === 'en' ? 'Total Ports:' : 'Total Portos:'}`, `${ports.length}`],
+                    [`${currentLanguage === 'es' ? 'Total Productos:' : currentLanguage === 'en' ? 'Total Products:' : 'Total Produtos:'}`, `${cartItems.length}`],
+                    [`${currentLanguage === 'es' ? 'Total Cantidad:' : currentLanguage === 'en' ? 'Total Quantity:' : 'Total Quantidade:'}`, `${cartItems.reduce((sum, p) => sum + p.quantity, 0)}`],
+                    [`${currentLanguage === 'es' ? 'Subtotal:' : currentLanguage === 'en' ? 'Subtotal:' : 'Subtotal:'}`, `$${globalSubtotal.toFixed(2)}`]
+                ];
+
+                summaryData.forEach(([label, value]) => {
+                    doc.text(label, 20, yPosition);
+                    doc.text(value, 160, yPosition, null, null, "right");
+                    yPosition += 7;
+                });
+
+                yPosition += 10;
+
+                // =========== ORDENES POR PUERTO ===========
+                ports.forEach((port, portIndex) => {
+                    // Verificar si necesitamos nueva página
+                    if (yPosition > 250) {
+                        doc.addPage();
+                        yPosition = 20;
+                    }
+
+                    const products = groupedByPort[port];
+                    const portTotals = calculatePortTotals(products);
+                    const portShipping = 50 + (portTotals.weight * 0.10);
+                    const portSubtotal = portTotals.subtotal;
+                    const portTax = portSubtotal * 0.19;
+                    const portTotal = portSubtotal + portTax + portShipping;
+
+                    // Encabezado del puerto
+                    doc.setFillColor(240, 248, 255); // Fondo azul claro
+                    doc.rect(20, yPosition - 5, 170, 12, 'F');
+
+                    doc.setFontSize(13);
+                    doc.setFont("helvetica", "bold");
+                    doc.setTextColor(52, 152, 219); // Azul
+                    const portTitle = currentLanguage === 'es' ? `ORDEN DE EMBARQUE ${portIndex + 1}` :
+                        currentLanguage === 'en' ? `SHIPMENT ORDER ${portIndex + 1}` :
+                            `ORDEM DE EMBARQUE ${portIndex + 1}`;
+                    doc.text(portTitle, 25, yPosition);
+
+                    doc.setFontSize(11);
+                    doc.setTextColor(100, 100, 100);
+                    doc.text(`Puerto: ${port}`, 140, yPosition);
+                    yPosition += 8;
+
+                    // Tabla de productos
+                    yPosition += 5;
+
+                    // Encabezado de tabla
+                    doc.setFillColor(44, 62, 80); // Fondo oscuro para encabezados
+                    doc.rect(20, yPosition, 170, 8, 'F');
+
+                    doc.setFontSize(10);
+                    doc.setFont("helvetica", "bold");
+                    doc.setTextColor(255, 255, 255); // Texto blanco
+
+                    const headers = [
+                        { text: currentLanguage === 'es' ? 'Producto' : currentLanguage === 'en' ? 'Product' : 'Produto', x: 22 },
+                        { text: currentLanguage === 'es' ? 'Cant.' : currentLanguage === 'en' ? 'Qty' : 'Quant.', x: 100 },
+                        { text: currentLanguage === 'es' ? 'Volt.' : currentLanguage === 'en' ? 'Volt.' : 'Volt.', x: 115 },
+                        { text: currentLanguage === 'es' ? 'Proveedor' : currentLanguage === 'en' ? 'Supplier' : 'Fornecedor', x: 130 },
+                        { text: currentLanguage === 'es' ? 'Precio' : currentLanguage === 'en' ? 'Price' : 'Preço', x: 160 },
+                        { text: currentLanguage === 'es' ? 'Total' : currentLanguage === 'en' ? 'Total' : 'Total', x: 185, align: 'right' }
+                    ];
+
+                    headers.forEach(header => {
+                        if (header.align === 'right') {
+                            doc.text(header.text, header.x, yPosition + 6, null, null, "right");
+                        } else {
+                            doc.text(header.text, header.x, yPosition + 6);
+                        }
+                    });
+
+                    yPosition += 10;
+
+                    // Productos
+                    products.forEach((product, productIndex) => {
+                        if (yPosition > 250) {
+                            doc.addPage();
+                            yPosition = 20;
+
+                            // Volver a dibujar encabezado de tabla en nueva página
+                            doc.setFillColor(44, 62, 80);
+                            doc.rect(20, yPosition, 170, 8, 'F');
+
+                            doc.setFontSize(10);
+                            doc.setFont("helvetica", "bold");
+                            doc.setTextColor(255, 255, 255);
+
+                            headers.forEach(header => {
+                                if (header.align === 'right') {
+                                    doc.text(header.text, header.x, yPosition + 6, null, null, "right");
+                                } else {
+                                    doc.text(header.text, header.x, yPosition + 6);
+                                }
+                            });
+
+                            yPosition += 10;
+                        }
+
+                        const productTotal = product.price * product.quantity;
+                        const productName = product.name[currentLanguage] || product.name.es;
+
+                        // Alternar color de fondo para filas
+                        if (productIndex % 2 === 0) {
+                            doc.setFillColor(250, 250, 250);
+                            doc.rect(20, yPosition - 2, 170, 10, 'F');
+                        }
+
+                        // Nombre del producto
+                        doc.setFontSize(9);
+                        doc.setFont("helvetica", "normal");
+                        doc.setTextColor(0, 0, 0);
+                        const nameLines = doc.splitTextToSize(productName, 60);
+                        if (nameLines.length > 1) {
+                            doc.text(nameLines[0], 22, yPosition);
+                            doc.setFontSize(8);
+                            doc.text(nameLines[1] || '', 22, yPosition + 4);
+                            doc.setFontSize(9);
+                        } else {
+                            doc.text(productName, 22, yPosition);
+                        }
+
+                        // Resto de datos
+                        doc.text(`${product.quantity}`, 100, yPosition);
+                        doc.text(product.voltage, 115, yPosition);
+                        doc.text(product.supplier, 130, yPosition);
+                        doc.text(`$${product.price.toFixed(2)}`, 160, yPosition);
+                        doc.text(`$${productTotal.toFixed(2)}`, 185, yPosition, null, null, "right");
+
+                        // SKU
+                        doc.setFontSize(8);
+                        doc.setTextColor(100, 100, 100);
+                        doc.text(`SKU: ${product.sku}`, 22, yPosition + 4);
+
+                        yPosition += 12;
+                    });
+
+                    // Totales del puerto
+                    yPosition += 5;
+
+                    // Línea separadora
+                    doc.setDrawColor(200, 200, 200);
+                    doc.setLineWidth(0.5);
+                    doc.line(100, yPosition, 190, yPosition);
+                    yPosition += 8;
+
+                    doc.setFontSize(11);
+                    doc.setFont("helvetica", "normal");
+                    doc.setTextColor(0, 0, 0);
+
+                    // Subtotal
+                    doc.text(currentLanguage === 'es' ? 'Subtotal:' : currentLanguage === 'en' ? 'Subtotal:' : 'Subtotal:', 140, yPosition, null, null, "right");
+                    doc.text(`$${portSubtotal.toFixed(2)}`, 190, yPosition, null, null, "right");
+                    yPosition += 7;
+
+                    // IVA
+                    doc.text(currentLanguage === 'es' ? 'IVA (19%):' : currentLanguage === 'en' ? 'VAT (19%):' : 'IVA (19%):', 140, yPosition, null, null, "right");
+                    doc.text(`$${portTax.toFixed(2)}`, 190, yPosition, null, null, "right");
+                    yPosition += 7;
+
+                    // Envío
+                    doc.text(currentLanguage === 'es' ? 'Envío:' : currentLanguage === 'en' ? 'Shipping:' : 'Envio:', 140, yPosition, null, null, "right");
+                    doc.text(`$${portShipping.toFixed(2)}`, 190, yPosition, null, null, "right");
+                    yPosition += 10;
+
+                    // Total del puerto
+                    doc.setFontSize(12);
+                    doc.setFont("helvetica", "bold");
+                    doc.setTextColor(46, 204, 113); // Verde
+                    const portTotalLabel = currentLanguage === 'es' ? `Total Orden ${portIndex + 1}:` :
+                        currentLanguage === 'en' ? `Order ${portIndex + 1} Total:` :
+                            `Total Ordem ${portIndex + 1}:`;
+                    doc.text(portTotalLabel, 140, yPosition, null, null, "right");
+                    doc.text(`$${portTotal.toFixed(2)}`, 190, yPosition, null, null, "right");
+                    yPosition += 15;
+
+                    doc.setTextColor(0, 0, 0);
+
+                    // Separador entre puertos (excepto el último)
+                    if (portIndex < ports.length - 1) {
+                        doc.setDrawColor(220, 220, 220);
+                        doc.setLineWidth(1);
+                        doc.line(20, yPosition, 190, yPosition);
+                        yPosition += 15;
+
+                        // Nueva página si el siguiente puerto no cabe
+                        if (yPosition > 200) {
+                            doc.addPage();
+                            yPosition = 20;
+                        }
+                    }
+                });
+
+                // =========== TOTALES FINALES ===========
+                // Nueva página para totales
+                doc.addPage();
+                yPosition = 20;
+
+                doc.setFontSize(16);
+                doc.setFont("helvetica", "bold");
+                doc.setTextColor(44, 62, 80);
+                const finalTitle = currentLanguage === 'es' ? 'RESUMEN FINAL - CONSOLIDADO' :
+                    currentLanguage === 'en' ? 'FINAL SUMMARY - CONSOLIDATED' :
+                        'RESUMO FINAL - CONSOLIDADO';
+                doc.text(finalTitle, 105, yPosition, null, null, "center");
+                yPosition += 15;
+
+                // Marco para totales
+                doc.setDrawColor(52, 152, 219);
+                doc.setLineWidth(1);
+                doc.rect(30, yPosition, 150, 100);
+
+                yPosition += 15;
+
+                // Desglose por puerto
+                doc.setFontSize(11);
+                doc.setFont("helvetica", "normal");
+                doc.setTextColor(0, 0, 0);
+
+                let consolidatedY = yPosition;
+                ports.forEach((port, portIndex) => {
+                    const products = groupedByPort[port];
+                    const portTotals = calculatePortTotals(products);
+                    const portShipping = 50 + (portTotals.weight * 0.10);
+                    const portSubtotal = portTotals.subtotal;
+                    const portTax = portSubtotal * 0.19;
+                    const portTotal = portSubtotal + portTax + portShipping;
+
+                    doc.text(`Puerto ${portIndex + 1} (${port}):`, 40, consolidatedY);
+                    doc.text(`$${portTotal.toFixed(2)}`, 160, consolidatedY, null, null, "right");
+                    consolidatedY += 7;
+                });
+
+                consolidatedY += 10;
+
+                // Línea separadora
+                doc.setDrawColor(200, 200, 200);
+                doc.setLineWidth(0.5);
+                doc.line(40, consolidatedY, 170, consolidatedY);
+                consolidatedY += 10;
+
+                // Totales consolidados
+                doc.setFontSize(12);
+
+                const labels = [
+                    [currentLanguage === 'es' ? 'Subtotal General:' : currentLanguage === 'en' ? 'General Subtotal:' : 'Subtotal Geral:', globalSubtotal],
+                    [currentLanguage === 'es' ? 'IVA Total (19%):' : currentLanguage === 'en' ? 'Total VAT (19%):' : 'IVA Total (19%):', tax],
+                    [currentLanguage === 'es' ? 'Envío Total:' : currentLanguage === 'en' ? 'Total Shipping:' : 'Envio Total:', globalShipping]
+                ];
+
+                labels.forEach(([label, value]) => {
+                    doc.text(label, 140, consolidatedY, null, null, "right");
+                    doc.text(`$${value.toFixed(2)}`, 170, consolidatedY, null, null, "right");
+                    consolidatedY += 8;
+                });
+
+                consolidatedY += 5;
+
+                // TOTAL GENERAL
+                doc.setFontSize(16);
+                doc.setFont("helvetica", "bold");
+                doc.setTextColor(46, 204, 113); // Verde
+                doc.text(currentLanguage === 'es' ? 'TOTAL GENERAL:' :
+                    currentLanguage === 'en' ? 'GENERAL TOTAL:' :
+                        'TOTAL GERAL:', 140, consolidatedY, null, null, "right");
+                doc.text(`$${total.toFixed(2)}`, 170, consolidatedY, null, null, "right");
+
+                consolidatedY += 20;
+
+                // Notas finales
+                doc.setFontSize(10);
+                doc.setFont("helvetica", "normal");
+                doc.setTextColor(100, 100, 100);
+
+                const noteLines = [
+                    currentLanguage === 'es' ?
+                        `IMPORTANTE: Esta orden contiene ${ports.length} embarque(s) separado(s) desde diferentes puertos.` :
+                        currentLanguage === 'en' ?
+                            `IMPORTANT: This order contains ${ports.length} separate shipment(s) from different ports.` :
+                            `IMPORTANTE: Esta ordem contém ${ports.length} embarque(s) separado(s) de portos diferentes.`,
+
+                    currentLanguage === 'es' ?
+                        'Cada embarque será procesado y facturado por separado.' :
+                        currentLanguage === 'en' ?
+                            'Each shipment will be processed and invoiced separately.' :
+                            'Cada embarque será processado e faturado separadamente.',
+
+                    currentLanguage === 'es' ?
+                        'Un ejecutivo de ventas se contactará para coordinar los detalles de envío.' :
+                        currentLanguage === 'en' ?
+                            'A sales executive will contact you to coordinate shipping details.' :
+                            'Um executivo de vendas entrará em contato para coordenar os detalhes de envio.'
+                ];
+
+                noteLines.forEach((line, index) => {
+                    doc.text(line, 105, consolidatedY + (index * 6), null, null, "center");
+                });
+
+                // Guardar el PDF
+                const fileName = `orden_compra_${billingName.replace(/\s+/g, '_')}_${Date.now()}.pdf`;
+                console.log('Guardando PDF como:', fileName);
+                doc.save(fileName);
+
+                showNotification('success', 'pdfGenerated', 'pdfGeneratedMessage');
+                console.log('PDF generado exitosamente con detalles completos');
+
+            } catch (error) {
+                console.error('Error detallado al generar PDF:', error);
+                console.error('Stack:', error.stack);
+                showNotification('error', 'Error', `No se pudo generar el PDF. Error: ${error.message}`);
+            }
+        }
+
+        // Función para agrupar productos por puerto
+        function groupProductsByPort(products) {
+            const grouped = {};
+
+            products.forEach(product => {
+                if (!grouped[product.port]) {
+                    grouped[product.port] = [];
+                }
+                grouped[product.port].push(product);
+            });
+
+            return grouped;
+        }
+
+        // Función para calcular totales por puerto
+        function calculatePortTotals(products) {
+            const totals = {
+                quantity: 0,
+                subtotal: 0,
+                weight: 0,
+                volume: 0
+            };
+
+            products.forEach(product => {
+                totals.quantity += product.quantity;
+                totals.subtotal += product.price * product.quantity;
+                totals.weight += product.weight * product.quantity;
+                totals.volume += product.volume * product.quantity;
+            });
+
+            return totals;
+        }
+    </script>
+</body>
+
+</html>
